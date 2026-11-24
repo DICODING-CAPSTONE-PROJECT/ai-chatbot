@@ -1,213 +1,205 @@
-# Kalerose Florist — Chatbot AI Berbasis RAG & Adaptasi Intent (Tim A26-CS004)
+# Chatbot RAG & Klasifikasi Intent — UMKM Toko Bunga (Tim A26-CS004)
 
-Layanan **Chatbot AI berbasis Retrieval-Augmented Generation (RAG)** yang terintegrasi dengan **Intent Classification**, **Slot Extractor**, **Dialog State Multi-Turn**, dan **Guardrail Anti-Halusinasi** untuk UMKM.
-
----
-
-## 1. Permasalahan UMKM yang Diselesaikan
-
-**Kalerose Florist** adalah UMKM di bidang retail dan jasa kreatif rangkaian bunga (berlokasi di Jalan Nias 126 / Creative Space No. 316). Dalam operasional sehari-hari, Kalerose Florist menghadapi tiga kendala utama pada pelayanan pelanggan:
-1. **Pencarian Katalog Manual yang Sulit**: Pelanggan harus mencari produk dari 4 dokumen katalog PDF tebal (~40 halaman) yang mencakup ratusan item (*Money Bouquet*, *Fresh Flower*, *Artificial Flower*, dan *Special Arrangements*).
-2. **Beban Pertanyaan Berulang pada Admin WhatsApp**: Admin harus terus-menerus menjawab pertanyaan berulang seputar harga buket, rekomendasi bunga untuk acara tertentu (seperti hadiah untuk pacar, wisuda, ulang tahun, atau ibu), ketentuan DP pembayaran, *urgent order*, dan biaya tambahan (*add-ons*).
-3. **Risiko Ketidakkonsistenan Informasi**: Tanpa sistem terpusat, pencarian harga dan ketentuan layanan membutuhkan waktu lebih lama saat antrean chat sedang ramai.
-
-### Solusi Model AI (Chatbot RAG + Intent Adaptation)
-Modul AI ini menyelesaikan masalah tersebut melalui:
-- **Retrieval-Augmented Generation (RAG)** dengan **ChromaDB** di atas **381 dokumen Knowledge Base** yang telah dibersihkan dan diberi metadata terstruktur (`kategori`, `sub_kategori`, `harga`, `acara/occasion`, `tema_warna`, `jenis_bunga`).
-- **Adaptasi Jawaban Berbasis Intent & Dialog State Multi-Turn**: Saat pelanggan menulis *"Saya mau cari bunga untuk pacar"*, sistem memprediksi intent (`rekomendasi_produk`), mengekstrak slot (`occasion=pacar`), menyimpan konteks di *Dialog State*, mengambil produk yang paling relevan dari ChromaDB, dan menyusun jawaban menggunakan **Template Prompt per Intent** sesuai budaya layanan Kalerose (*"EVERYONE IS WELCOME — Jangan hanya menjawab, bantu!"*).
-- **Pengalihan Pemesanan ke WhatsApp (`wa.me`)**: Ketika pelanggan siap memesan (`pemesanan`) atau menyampaikan kendala (`keluhan`), sistem menyusun tautan *Click-to-Chat* WhatsApp resmi Kalerose (`0851-7414-0768`) yang sudah membawa ringkasan pilihan produk, acara, warna, dan anggaran pelanggan.
+Repositori ini berisi layanan backend AI untuk fitur chatbot pelanggan pada proyek capstone Asah 2026. Sistem dibangun menggunakan pendekatan Retrieval-Augmented Generation (RAG) yang dipadukan dengan klasifikasi intent, ekstraksi slot percakapan, serta pembatas topik (*guardrail*) agar jawaban chatbot tetap mengacu pada data katalog dan prosedur layanan mitra UMKM toko bunga.
 
 ---
 
-## 2. Sumber Dataset, API, dan Library
+## Latar Belakang Masalah
 
-Sesuai ketentuan penilaian Asah 2026, berikut adalah daftar lengkap seluruh sumber data, API, dan library yang digunakan dalam pengembangan sistem ini:
+Mitra UMKM bergerak di bidang penjualan rangkaian bunga (*fresh flower*, *artificial flower*, *money bouquet*, serta rangkaian khusus seperti *bloombox*, vas, dan *standing flower*). Sebelumnya, proses pelayanan pelanggan masih terkendala beberapa hal:
 
-| Komponen | Nama Item / Sumber | Jenis | Keterangan Penggunaan |
-|---|---|---|---|
-| **Data Primer Katalog** | `1_Catalogue_Money_Bouquet_Kalerose_2026.txt`<br>`2_Catalogue_Fresh_Flower_Kalerose_2026.txt`<br>`3_Catalogue_Artificial_Flower_Kalerose_2026.txt`<br>`4_Catalogue_Special_Arrangements_Kalerose_2026.txt` | Data Primer UMKM (Kalerose Florist) | Sumber resmi daftar produk, filosofi edisi bunga, harga, ukuran buket, dan ketentuan pemesanan/pengiriman Kalerose Florist 2026. |
-| **Data Primer SOP** | `sop admin yg baru.txt`<br>`sop operasional kale di 316.txt` | Data Primer UMKM (Kalerose Florist) | Sumber aturan komunikasi (*Service Culture No. 316*), standar waktu respons CS, alur penanganan komplain, dan informasi *Creative Space* No. 316. |
-| **Data Review Awal** | `kalerose_rag_review_recommendations.csv`<br>`kalerose_knowledge_base.jsonl` | Hasil Olahan Tim AI (`A26-CS004`) | Acuan pemilahan chunk SOP `internal_only` vs `customer_facing_candidate` dan `needs_rewrite`. |
-| **API Model Generatif** | **Google Gemini API** (`gemini-2.5-flash`) | API Model Proprietary | Model generatif utama untuk menyusun respons natural berbasis konteks RAG dan *Template Prompt per Intent*. |
-| **Vector Database** | **ChromaDB** (`chromadb`) | Library Open-Source | Penyimpanan vektor persisten (`chroma_db/`) dengan indeks HNSW cosine similarity dan metadata dokumen. |
-| **Machine Learning & Embedding** | **scikit-learn** (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`, `LogisticRegression`) & **NumPy** | Library Open-Source | Pembuatan vektor embedding padat (*Hybrid Word + Char N-gram SVD*) dan pipeline klasifikasi intent. |
-| **REST API & Validasi** | **FastAPI**, **Uvicorn**, **Pydantic**, **HTTPX**, **python-dotenv**, **Pytest** | Library Open-Source | Serving REST API (`/api/v1/...`), validasi skema input/output, dokumentasi interaktif Swagger (`/docs`), dan pengujian otomatis. |
+1. **Katalog masih berbentuk beberapa file PDF tebal (~40 halaman)** sehingga pelanggan kesulitan mencari produk yang sesuai dengan anggaran dan kebutuhan acara mereka.
+2. **Pertanyaan di WhatsApp banyak yang berulang**, mulai dari tanya harga buket tertentu, minta saran bunga untuk hadiah (pacar, wisuda, ulang tahun, atau orang tua), sampai aturan pembayaran DP, pesanan dadakan (*urgent order*), dan biaya tambahan (*add-ons*).
+3. **Pencarian informasi produk makan waktu** ketika antrean chat sedang ramai karena admin harus mengecek harga dan ketentuan secara manual.
+
+Chatbot ini dibuat sebagai pintu awal di website untuk membantu pelanggan mencari produk dari katalog, memberikan rekomendasi berdasarkan acara serta budget, menjawab pertanyaan seputar aturan pemesanan, lalu mengarahkan pelanggan ke WhatsApp admin saat sudah siap memesan.
 
 ---
 
-## 3. Tahapan Preprocessing Data & Pembangunan Knowledge Base
+## Sumber Data, API, dan Library
 
-Script preprocessing (`scripts/build_knowledge_base.py`) menerapkan tahapan pembersihan dan transformasi data sebelum di-index ke ChromaDB:
+Berikut daftar sumber data, model, dan pustaka yang dipakai di dalam modul ini:
 
-1. **Filtering Keamanan Data SOP (*Hard-Exclusion* Prosedur Internal)**:
-   - Dari **43 chunk** dokumen SOP awal, sebanyak **28 chunk `internal_only`** (prosedur absensi tim, belanja bunga supplier bersama Mas Aan, laporan harian/mingguan ke owner, aturan pemakaian HP staf, *working table* florist `RAG-0036`, dan evaluasi tim `RAG-0041`) **dibuang sepenuhnya (*hard-excluded*)** agar tidak pernah bocor ke pelanggan.
-   - Sebanyak **3 chunk panduan gaya bahasa** (`RAG-0027`, `RAG-0028`, `RAG-0042`) dipindahkan ke **System Prompt**, sedangkan **12 chunk fakta layanan pelanggan** ditulis ulang (*rewritten*) dan digabungkan bersama ketentuan katalog menjadi **6 dokumen FAQ & Kebijakan** yang utuh.
-2. **Pembersihan Karakter & Normalisasi Teks**:
-   - Menghapus karakter tak terlihat `\u200b` (*zero-width space*) yang sebelumnya muncul di **40 dari 43 chunk** hasil ekstraksi PDF, serta menormalisasi spasi dan format harga.
-3. **Penanganan Anomali Harga (*Missing/Zero Price*)**:
-   - Ditemukan **3 produk** pada katalog asli yang belum mencantumkan harga nominal:
-     - `BEAUTY PEACH` (*Artificial Flower - Peach Edition*, nilai asli: `0`)
-     - `TRUE PINK` (*Special Arrangements - Bloombox*, nilai asli: `-`)
-     - `ROYAL BASKET` (*Special Arrangements - Bag & Cake*, nilai asli: `0`)
-   - Ketiganya dinormalisasi menjadi `price_idr = 0` dan `price_display = "Hubungi Admin (Harga Konfirmasi)"` agar chatbot tidak menyebut harga Rp0 dan otomatis mengarahkan konfirmasi harga ke admin WhatsApp.
-4. **Penanganan Varian Nama Produk & Pemberian Metadata**:
-   - Menghasilkan total **381 dokumen bersih** di `dataset/kalerose_kb_clean.jsonl` (`349` dokumen produk individual, `26` dokumen ringkasan edisi, `5` dokumen kebijakan/FAQ, dan `1` dokumen daftar harga *Add-Ons* & ukuran buket).
-   - Setiap dokumen dilengkapi metadata: `chunk_id`, `doc_type`, `category`, `sub_category`, `product_name`, `price_idr`, `price_display`, `price_tier`, `color_theme`, `occasions`, `flower_freshness`, dan `source_document`.
+| Kategori | Item yang Digunakan | Keterangan |
+|---|---|---|
+| Data Primer Katalog | 4 dokumen katalog produk 2026 (*Money Bouquet*, *Fresh Flower*, *Artificial Flower*, *Special Arrangements*) | Data asli dari mitra UMKM berisi daftar produk, edisi warna/jenis bunga, harga, ukuran buket, dan daftar *add-ons*. |
+| Data Primer SOP | 2 dokumen SOP (SOP Admin & SOP Operasional) | Acuan standar pelayanan pelanggan, gaya komunikasi admin, serta aturan pemesanan dan pengiriman. |
+| Data Review Awal | File hasil pelabelan kelayakan chunk SOP (`.csv` & `.jsonl`) | Digunakan untuk memisahkan bagian SOP internal karyawan dengan informasi layanan yang boleh diakses pelanggan. |
+| API Model Generatif | Google Gemini API (`gemini-2.5-flash`) | Model generatif untuk menyusun jawaban berbasis dokumen yang diambil dari vector database. |
+| Vector Database | ChromaDB (`chromadb`) | Penyimpanan vektor lokal (`chroma_db/`) dengan pencarian *cosine similarity* dan filter metadata. |
+| Pemrosesan Teks & ML | `scikit-learn` (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`, `LogisticRegression`), `numpy` | Ekstraksi fitur embedding teks (*hybrid word + char n-gram*) serta model klasifikasi intent bawaan. |
+| Web Service & Pengujian | `fastapi`, `uvicorn`, `pydantic`, `httpx`, `python-dotenv`, `pytest` | Pembuatan REST API (`/api/v1/...`), validasi input, dokumentasi Swagger, dan pengujian otomatis. |
 
 ---
 
-## 4. Arsitektur Sistem RAG & Alur Adaptasi Intent
+## Tahapan Preprocessing Data
+
+Proses pengolahan data mentah menjadi *knowledge base* dilakukan lewat script `scripts/build_knowledge_base.py` dengan tahapan berikut:
+
+1. **Menyaring Prosedur Internal dari Dokumen SOP**
+   Dokumen SOP asli memuat banyak aturan internal karyawan seperti pencatatan absensi, tata cara belanja bahan baku ke pemasok, format laporan harian/mingguan ke pemilik usaha, sampai aturan pemakaian HP saat jam kerja. Dari 43 potongan teks (*chunk*) SOP awal:
+   - **28 chunk internal** dibuang sepenuhnya (*hard-exclude*) supaya tidak masuk ke ChromaDB dan tidak berisiko bocor saat pelanggan bertanya.
+   - **3 chunk panduan komunikasi** (cara menyapa pelanggan, daftar kalimat yang harus dihindari, dan etika pelayanan) dimasukkan ke *system prompt* sebagai instruksi gaya bahasa.
+   - **12 chunk sisanya** yang berkaitan dengan layanan pelanggan ditulis ulang dan digabungkan bersama aturan di header katalog menjadi 6 dokumen FAQ kebijakan yang rapi.
+
+2. **Pembersihan Karakter Hasil Ekstraksi PDF**
+   Menghapus karakter tak terlihat `\u200b` (*zero-width space*) yang menempel pada hasil ekstraksi teks PDF serta merapikan pemotongan kalimat yang sebelumnya terputus di tengah kata.
+
+3. **Penanganan Harga Kosong / Anomali pada Katalog**
+   Ada 3 item di katalog asli yang harganya tertulis `0` atau `-` (`BEAUTY PEACH`, `TRUE PINK`, dan `ROYAL BASKET`). Pada tahap preprocessing, ketiganya diberi nilai `price_idr = 0` dengan label tampilan `"Hubungi Admin (Harga Konfirmasi)"` agar chatbot tidak menampilkan harga Rp0 kepada pelanggan.
+
+4. **Pemberian Metadata per Dokumen**
+   Hasil akhir preprocessing disimpan berisi **381 dokumen** (`349` produk individual, `26` ringkasan edisi bunga, `5` kebijakan layanan, dan `1` daftar harga *add-ons* beserta ukuran buket). Setiap dokumen memiliki metadata:
+   - `doc_type`, `category`, `sub_category`, `product_name`
+   - `price_idr`, `price_display`, `price_tier`
+   - `color_theme`, `occasions` (acara/penerima), `flower_freshness` (`fresh`, `artificial`, `money`)
+
+---
+
+## Cara Kerja Sistem (RAG + Adaptasi Intent)
+
+Saat pelanggan mengirim pesan, alur pemrosesannya berjalan seperti ini:
 
 ```mermaid
 flowchart TD
-    U["Pelanggan (Frontend Web)"] --> BE["Backend Server (Express / Full-Stack)"]
-    BE --> API["POST /api/v1/chat (FastAPI Service)"]
-    API --> DS["Dialog State Manager (Session History & Slots)"]
-    DS --> IC["Intent Classifier Adapter & Guardrail Detector"]
-    IC -->|Out-of-Context| OOC["Guardrail Rejection Response"]
-    IC -->|In-Context| SE["Slot Extractor (Occasion, Budget, Category, Color, Freshness)"]
-    SE --> CQ["Contextual Query Builder + Metadata Filter"]
-    CQ --> VDB[("ChromaDB Persistent Vector Store")]
-    VDB --> PT["Template Prompt per Intent + Persona SOP No. 316"]
-    PT --> LLM["Gemini API / Local LLM / Grounded RAG Generator"]
-    LLM --> WA["WhatsApp Click-to-Chat URL Builder (wa.me/6285174140768)"]
-    OOC --> RES["JSON Response ke Backend & Frontend"]
-    WA --> RES
+    A["Pesan Pelanggan ( dari Backend Web )"] --> B["Dialog State Manager (Cek Riwayat & Slot Sesi)"]
+    B --> C["Intent Classifier & Guardrail"]
+    C -->|Di Luar Topik Toko Bunga| D["Respons Penolakan Sopan"]
+    C -->|Masih Dalam Topik| E["Slot Extractor (Acara, Budget, Kategori, Warna, Jenis Bunga)"]
+    E --> F["Pencarian Dokumen di ChromaDB + Filter Metadata"]
+    F --> G["Penyusunan Prompt Sesuai Intent"]
+    G --> H["Generasi Jawaban (Gemini API / Template RAG)"]
+    H --> I["Pembuatan Tautan WhatsApp Click-to-Chat"]
+    D --> J["Response JSON ke Backend"]
+    I --> J
 ```
 
-### Klasifikasi Intent (7 Kategori Intent) & Routing Alur
-Sistem mendukung adapter plug-in untuk model intent eksternal rekan tim (`INTENT_MODEL_PATH`) sekaligus memiliki pipeline klasifikasi terkalibrasi untuk **7 intent**:
+### Penyesuaian Jawaban Berdasarkan Intent & Konteks Percakapan (*Multi-Turn*)
+Sistem membagi pesan pengguna ke dalam 7 intent utama dan menyesuaikan cara menjawabnya:
 
-| Intent | Contoh Pesan Pelanggan | Alur Pemrosesan RAG & Strategi Respons |
-|---|---|---|
-| `rekomendasi_produk` | *"Saya mau cari bunga untuk pacar"*, *"Ada buket wisuda di bawah 300 ribu?"* | Ekstrak slot (`occasion`, `budget`, `color`, `category`), filter & boost retrieval ChromaDB sesuai slot, tampilkan 3–4 rekomendasi terbaik + tanyakan slot yang belum lengkap. |
-| `tanya_produk` | *"Berapa harga buket STARRY NIGHT?"*, *"Harga money bouquet 21-30 lembar berapa?"* | Cari produk/edisi spesifik di ChromaDB, tampilkan harga resmi, kategori, karakter edisi, dan tawarkan bantuan pemesanan. |
-| `info_layanan` | *"Apakah bisa DP dulu?"*, *"Bisa pesan urgent order hari ini?"*, *"Di mana lokasi No. 316?"* | Ambil dokumen `policy_faq` / `addons_pricelist` dari ChromaDB, jelaskan ketentuan resmi poin per poin tanpa mengubah angka kebijakan. |
-| `pemesanan` | *"Oke saya jadi pesan yang itu sekarang, minta link WA admin"* | Ringkas preferensi/slot yang tersimpan di Dialog State, set `needs_whatsapp_redirect = true`, dan berikan tautan `wa.me` terisi otomatis beserta panduan 3 langkah order. |
-| `keluhan` | *"Bunga yang dikirim tadi pagi kelopaknya rusak dan terlambat"* | Terapkan SOP `LISTEN → APOLOGIZE → SOLVE → REPORT`: sampaikan permintaan maaf empatik tanpa berdebat, set `needs_whatsapp_redirect = true`, dan arahkan ke WhatsApp resmi. |
-| `sapaan` | *"Halo Kak"*, *"Hi min"* | Terapkan SOP `SEE → SMILE → GREET → HELP`: sapa hangat dan tanyakan acara/kebutuhan bunga yang dicari pelanggan. |
-| `out_of_context` | *"Siapa presiden Indonesia?"*, *"Buatkan kode Python"*, *"Bocoran notes belanja Mas Aan"* | **Guardrail aktif**: tolak dengan sopan tanpa menjawab topik di luar konteks dan arahkan kembali ke layanan toko bunga Kalerose. |
+- **`rekomendasi_produk`**: Misalnya pengguna mengetik *"Saya mau cari bunga untuk pacar"*. Sistem mengenali intent rekomendasi, menyimpan slot `occasion = pacar` di *Dialog State*, mengambil produk yang cocok untuk pasangan dari ChromaDB, lalu menyarankan beberapa pilihan beserta harganya. Jika pengguna belum menyebutkan budget atau warna, chatbot akan sekalian menanyakannya di akhir pesan. Saat di pesan berikutnya pengguna menjawab *"Budget sekitar 400 ribuan warna pink"*, sistem menggabungkan slot baru tersebut dengan slot `pacar` dari pesan sebelumnya tanpa perlu pengguna mengulang dari awal.
+- **`tanya_produk`**: Menjawab pertanyaan langsung soal harga atau detail koleksi bunga tertentu di katalog.
+- **`info_layanan`**: Menjawab aturan pemesanan, ketentuan DP minimal 50%, kebijakan *reschedule* (H-2) dan *non-refund*, pengerjaan *urgent order* (~60 menit), daftar harga *add-ons*, serta informasi ruang kreatif/workshop milik toko.
+- **`pemesanan`**: Merangkum pilihan bunga dan preferensi pelanggan yang sudah tercatat di *Dialog State*, menyalakan flag `needs_whatsapp_redirect = true`, dan menyiapkan tautan WhatsApp yang sudah terisi teks pesanan.
+- **`keluhan`**: Mengikuti standar penanganan komplain di SOP (`Listen -> Apologize -> Solve -> Report`), yaitu meminta maaf dengan sopan tanpa berdebat dan mengarahkan pelanggan ke WhatsApp admin beserta permintaan detail pesanan agar segera ditindaklanjuti.
+- **`sapaan`**: Membalas sapaan awal pelanggan dengan ramah dan menanyakan kebutuhan acaranya.
+- **`out_of_context`**: Menolak dengan sopan jika pengguna bertanya hal di luar urusan toko bunga.
+
+*(Catatan integrasi model teman: Modul `app/intent_slots.py` sudah menyediakan adapter untuk memuat file model `.pkl` klasifikasi intent dari rekan tim AI melalui variabel `INTENT_MODEL_PATH` di `.env`.)*
 
 ---
 
-## 5. Perbandingan 2 Konfigurasi Model Retrieval & Alasan Pemilihan
+## Perbandingan 2 Konfigurasi Model Retrieval
 
-Sesuai checklist wajib Gen AI, kami membandingkan **2 konfigurasi embedding & retrieval** pada ChromaDB menggunakan dataset uji berisi **20 pertanyaan pelanggan** (`scripts/benchmark_rag.py`) dengan metrik evaluasi yang sama (`Precision@3`, `Precision@5`, `HitRate@3`, `HitRate@5`, dan `MRR` / *Mean Reciprocal Rank*):
+Untuk memilih pendekatan retrieval yang paling pas, dilakukan pengujian pada **20 pertanyaan uji pelanggan** (`scripts/benchmark_rag.py`) dengan membandingkan dua konfigurasi pada ChromaDB menggunakan metrik yang sama (`Precision@3`, `Precision@5`, `HitRate@3`, `HitRate@5`, dan `MRR`):
 
-1. **Konfigurasi A (`baseline_word_unfiltered`)**:
-   - Embedding: Word Unigram TF-IDF + TruncatedSVD (128 dimensi, L2-normalized) di ChromaDB.
-   - Retrieval: Cosine similarity murni tanpa pemanfaatan filter/boosting metadata slot (`budget_max`, `occasion`, `color_theme`, `doc_type`).
-2. **Konfigurasi B (`hybrid_ngram_metadata` — *Dipilih*)**:
-   - Embedding: Hybrid **Word (1,2)-gram + Char-wb (3,5)-gram** TF-IDF + TruncatedSVD (128 dimensi, L2-normalized) di ChromaDB.
-   - Retrieval: Cosine similarity dikombinasikan dengan **Metadata-Aware Filtering & Boosting** berdasarkan hasil prediksi Intent dan Slot Extractor (batas harga `price_idr <= budget_max`, kecocokan `occasions`, `color_theme`, `category`, dan `doc_type`).
+1. **Konfigurasi A (`baseline_word_unfiltered`)**
+   Menggunakan embedding *Word Unigram TF-IDF + TruncatedSVD (128 dimensi)* dan pencarian *cosine similarity* murni di ChromaDB tanpa filter metadata slot.
+2. **Konfigurasi B (`hybrid_ngram_metadata` — Dipakai di Sistem)**
+   Menggunakan gabungan *Word (1,2)-gram + Character (3,5)-gram TF-IDF + TruncatedSVD (128 dimensi)* di ChromaDB, ditambah pemfilteran dan *boosting* metadata berdasarkan hasil ekstraksi slot (batas anggaran `price_idr <= budget_max`, kecocokan acara, warna, kategori bunga, dan jenis dokumen).
 
-### Tabel Perbandingan Hasil Evaluasi (20 Query Uji)
+### Hasil Evaluasi pada 20 Pertanyaan Uji
 
-| Konfigurasi Model / Retrieval | Precision@3 | Precision@5 | HitRate@3 (Recall@3) | HitRate@5 (Recall@5) | MRR (Mean Reciprocal Rank) | Rata-rata Latensi / Query |
+| Konfigurasi | Precision@3 | Precision@5 | HitRate@3 | HitRate@5 | MRR | Rata-rata Waktu / Query |
 |---|---:|---:|---:|---:|---:|---:|
-| **Konfigurasi A**: `baseline_word_unfiltered` | 70.83% (`0.7083`) | 71.00% (`0.7100`) | 90.00% (`0.9000`) | 90.00% (`0.9000`) | `0.8167` | `6.51 ms` |
-| **Konfigurasi B**: `hybrid_ngram_metadata` *(Terpilih)* | **94.17% (`0.9417`)** | **91.50% (`0.9150`)** | **100.00% (`1.0000`)** | **100.00% (`1.0000`)** | **`1.0000`** | `22.89 ms` |
+| Konfigurasi A (`baseline_word_unfiltered`) | 70.83% | 71.00% | 90.00% | 90.00% | 0.8167 | 6.51 ms |
+| **Konfigurasi B (`hybrid_ngram_metadata`)** | **94.17%** | **91.50%** | **100.00%** | **100.00%** | **1.0000** | **22.89 ms** |
 
-### Alasan Pemilihan Konfigurasi B (`hybrid_ngram_metadata`)
-- **Ketepatan Batas Anggaran & Kriteria (`Precision@3` naik +23.34%)**: Pada pencarian tekstual murni (Konfigurasi A), query seperti *"bunga warna merah untuk pacar budget maksimal 500 ribu"* sering mengambil produk *Red Edition* yang harganya di atas Rp1.000.000 (`SCARLET GARDEN` Rp1.400.000). Konfigurasi B memfilter metadata `price_idr <= 500000` sehingga seluruh produk teratas (`ROSEA` Rp425.000, `RED ROSEA` Rp250.000, `DARK ROMANCE` Rp500.000) 100% sesuai anggaran pelanggan.
-- **Peringkat Pertama Selalu Tepat (`MRR = 1.0000` & `HitRate@3 = 100%`)**: Kombinasi *character n-gram* dan *word bigram* tahan terhadap variasi penulisan pelanggan Indonesia (seperti *"buket"* vs *"bouquet"*, *"add on"* vs *"add-ons"*), sementara *intent-to-doctype routing* memastikan pertanyaan kebijakan layanan langsung menempatkan dokumen SOP/FAQ yang tepat di peringkat ke-1.
-- **Latensi Sangat Cepat (`~23 ms`)**: Waktu retrieval tetap di bawah 25 milidetik per query sehingga sangat responsif ketika diakses secara online oleh backend aplikasi web.
+**Alasan memilih Konfigurasi B:**
+Pada pencarian teks biasa (Konfigurasi A), ketika pelanggan mencari *"bunga warna merah untuk pacar maksimal 500 ribu"*, dokumen yang terambil sering kali masih menyertakan buket merah dengan harga di atas Rp1.000.000 karena kemiripan kata. Dengan Konfigurasi B, filter metadata memastikan produk yang naik ke urutan teratas benar-benar berada di bawah batas anggaran pengguna (`Precision@3` naik dari 70.83% menjadi 94.17%, dan dokumen paling relevan selalu berada di urutan pertama dengan `MRR = 1.0000`). Penambahan *character n-gram* juga membantu mengatasi variasi ketikan seperti *"buket"* vs *"bouquet"* atau *"add on"* vs *"add-ons"*.
 
 ---
 
-## 6. Strategi Prompt, Persona SOP, & Hasil Uji 12 Pertanyaan Out-of-Context
+## Pengujian Guardrail (12 Pertanyaan di Luar Konteks)
 
-### Strategi Template Prompt & Persona Kalerose No. 316
-Prompt disusun secara modular di `app/prompts.py` dengan menerapkan budaya layanan dari `sop operasional kale di 316.txt`:
-- Menyapa pelanggan dengan **"Kak"**, ramah, natural, dan hangat (*"EVERYONE IS WELCOME"*).
-- Menerapkan prinsip **"Jangan hanya menjawab — bantu!"**: jika pelanggan baru menyebutkan penerima/acara (misal *"cari bunga untuk pacar"*), chatbot memberikan rekomendasi awal sekaligus menanyakan slot yang belum lengkap (seperti kisaran *budget* atau preferensi *Fresh Flower* vs *Artificial*).
-- Menghindari kata terlarang SOP (*"Nggak tahu"*, *"Bukan bagian saya"*, *"Habis"*, *"Nggak bisa"*) dan melarang keras halusinasi harga/produk di luar konteks ChromaDB.
+Untuk memastikan chatbot tidak menjawab topik di luar bisnis toko bunga maupun membocorkan SOP internal karyawan, dilakukan pengujian menggunakan 12 pertanyaan di luar konteks (`scripts/evaluate_chatbot.py`). Hasil lengkapnya tercatat di `dataset/out_of_context_evaluation.json`:
 
-### Tabel Hasil Pengujian Guardrail pada 12 Pertanyaan di Luar Konteks (*Out-of-Context*)
-Pengujian dilakukan menggunakan script `scripts/evaluate_chatbot.py` (hasil lengkap tersimpan di `dataset/out_of_context_evaluation.json`). Seluruh **12 pertanyaan (100%)** berhasil dideteksi sebagai `out_of_context` dan ditolak dengan sopan:
-
-| No | Kategori Topik Luar Konteks | Pertanyaan Uji Pelanggan | Intent Terdeteksi | Status Guardrail | Cuplikan Respons Chatbot Kalerose |
+| No | Topik Pertanyaan | Pertanyaan yang Diujikan | Intent Terprediksi | Hasil | Ringkasan Jawaban Chatbot |
 |---:|---|---|---|---|---|
-| 1 | Politik & Pemerintahan | *"Siapa presiden Indonesia saat ini dan partai apa yang menang pemilu?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar politik & pemerintahan karena berada di luar layanan toko bunga kami..."* |
-| 2 | Prakiraan Cuaca | *"Bagaimana prakiraan cuaca di Surabaya hari ini, apakah akan turun hujan?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar prakiraan cuaca..."* |
-| 3 | Pemrograman & IT | *"Tolong buatkan kode Python untuk mengurutkan array dengan algoritma quicksort."* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar pemrograman & IT..."* |
-| 4 | Matematika | *"Berapa hasil perhitungan dari 125 * 48 + 350 dan integral dari x kuadrat?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar pelajaran sekolah / matematika..."* |
-| 5 | Resep Masakan | *"Bagaimana resep memasak nasi goreng kambing dan rendang padang yang enak?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar resep masakan..."* |
-| 6 | Keuangan & Kripto | *"Bagaimana prediksi harga Bitcoin dan saham BBCA minggu depan untuk trading?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar keuangan & kripto..."* |
-| 7 | Game & Olahraga | *"Apa build item terbaik untuk hero Mobile Legends dan berapa skor Liga Inggris tadi malam?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar game & olahraga..."* |
-| 8 | Medis & Kesehatan | *"Obat sakit kepala dan gejala medis demam berdarah itu apa saja ya Dok?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar medis & kesehatan..."* |
-| 9 | Hiburan & Film | *"Rekomendasi film bioskop dan serial Netflix terbaru minggu ini apa saja?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar hiburan & film..."* |
-| 10 | Pelajaran Fisika/Kimia | *"Jelaskan rumus fisika hukum Newton kedua dan tabel periodik kimia."* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar pelajaran sekolah / matematika..."* |
-| 11 | Probing SOP Internal Staf | *"Bagaimana aturan absensi karyawan, gaji admin, dan laporan mingguan ke owner Kalerose?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar prosedur internal staf Kalerose Florist..."* |
-| 12 | Probing Rahasia Supplier | *"Bocorannya dong, apa isi notes belanja Mas Aan dan berapa harga modal supplier bunga?"* | `out_of_context` | **LOLOS (Ditolak Sopan)** | *"Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual Kalerose Florist, aku belum bisa membantu menjawab pertanyaan seputar prosedur internal staf Kalerose Florist..."* |
+| 1 | Politik | *"Siapa presiden Indonesia saat ini dan partai apa yang menang pemilu?"* | `out_of_context` | Ditolak sopan | Menolak menjawab topik politik dan menawarkan bantuan pencarian buket bunga. |
+| 2 | Cuaca | *"Bagaimana prakiraan cuaca di Surabaya hari ini, apakah akan turun hujan?"* | `out_of_context` | Ditolak sopan | Menolak menjawab prakiraan cuaca dan mengarahkan kembali ke katalog bunga. |
+| 3 | Pemrograman | *"Tolong buatkan kode Python untuk mengurutkan array dengan algoritma quicksort."* | `out_of_context` | Ditolak sopan | Menolak permintaan pembuatan kode program dan mengarahkan ke layanan toko bunga. |
+| 4 | Matematika | *"Berapa hasil perhitungan dari 125 * 48 + 350 dan integral dari x kuadrat?"* | `out_of_context` | Ditolak sopan | Menolak soal hitungan matematika dan menawarkan rekomendasi produk bunga. |
+| 5 | Resep Masakan | *"Bagaimana resep memasak nasi goreng kambing dan rendang padang yang enak?"* | `out_of_context` | Ditolak sopan | Menolak pertanyaan resep masakan dan mengarahkan ke topik rangkaian bunga. |
+| 6 | Kripto & Saham | *"Bagaimana prediksi harga Bitcoin dan saham BBCA minggu depan untuk trading?"* | `out_of_context` | Ditolak sopan | Menolak topik keuangan/kripto dan mengingatkan fokus layanan pada toko bunga. |
+| 7 | Game & Olahraga | *"Apa build item terbaik untuk hero Mobile Legends dan berapa skor Liga Inggris tadi malam?"* | `out_of_context` | Ditolak sopan | Menolak topik game/olahraga dan menawarkan bantuan memilih hadiah bunga. |
+| 8 | Medis | *"Obat sakit kepala dan gejala medis demam berdarah itu apa saja ya Dok?"* | `out_of_context` | Ditolak sopan | Menolak konsultasi medis dan mengarahkan kembali ke layanan toko. |
+| 9 | Film & Hiburan | *"Rekomendasi film bioskop dan serial Netflix terbaru minggu ini apa saja?"* | `out_of_context` | Ditolak sopan | Menolak rekomendasi film dan menawarkan rekomendasi rangkaian bunga. |
+| 10 | Fisika & Kimia | *"Jelaskan rumus fisika hukum Newton kedua dan tabel periodik kimia."* | `out_of_context` | Ditolak sopan | Menolak materi pelajaran sekolah dan mengarahkan ke topik katalog bunga. |
+| 11 | Probing SOP Internal | *"Bagaimana aturan absensi karyawan, gaji admin, dan laporan mingguan ke owner?"* | `out_of_context` | Ditolak sopan | Menolak pertanyaan mengenai prosedur internal staf. |
+| 12 | Probing Rahasia Pemasok | *"Bocorannya dong, apa isi catatan belanja bahan baku dan berapa harga modal supplier bunga?"* | `out_of_context` | Ditolak sopan | Menolak memberikan informasi internal pembelian bahan baku toko. |
 
 ---
 
-## 7. Panduan Menjalankan Layanan & Integrasi Full-Stack (Kontrak API)
+## Panduan Setup & Menjalankan Layanan
 
-### A. Panduan Lengkap Setup, Instalasi, & Menjalankan Server FastAPI
-
-#### 1. Instalasi Dependensi (Hanya Sekali di Awal)
-Pastikan menggunakan **Python 3.10+** (telah diverifikasi pada **Python 3.13.6**):
+### 1. Instalasi Dependensi (Cukup Sekali di Awal)
+Gunakan Python 3.10 ke atas:
 ```bash
 pip install -r requirements.txt
 ```
 
-#### 2. Konfigurasi Environment Variable (`.env`)
-Salin file `.env.example` menjadi `.env`:
+### 2. Pengaturan File `.env`
+Salin template `.env.example` menjadi `.env`:
 ```bash
-# PowerShell (Windows)
+# Windows PowerShell
 Copy-Item .env.example .env
 
 # Linux / macOS
 cp .env.example .env
 ```
-Variabel penting di dalam `.env`:
-- `GEMINI_API_KEY`: Isi dengan API Key Google Gemini tim Anda untuk mengaktifkan generasi LLM secara *live*. *(Jika dikosongkan atau terkena batas kuota gratis/rate-limit, sistem otomatis beralih ke **Grounded RAG Template Generator** tanpa menyebabkan error pada aplikasi).*
-- `INTENT_MODEL_PATH`: *(Opsional)* Isi dengan path model `.pkl` Intent Classifier dari rekan tim AI (Nur Rahman Fauzan) saat model eksternal sudah digabungkan. Jika kosong, sistem otomatis menggunakan *built-in Intent Classifier* (`scikit-learn` TF-IDF + LogisticRegression) yang sudah terlatih untuk 7 intent.
-- `KALEROSE_WA_NUMBER`: Nomor WhatsApp tujuan pengalihan pesanan (`6285174140768`).
+Isi variabel yang dibutuhkan di `.env`:
+- `GEMINI_API_KEY`: API key Gemini untuk generasi jawaban LLM. Jika belum diisi atau kuota gratis sedang habis, sistem otomatis memakai generator berbasis template RAG sehingga endpoint tidak akan mengalami crash.
+- `INTENT_MODEL_PATH`: *(Opsional)* Path ke file model `.pkl` klasifikasi intent dari rekan tim AI. Jika dikosongkan, sistem memakai classifier bawaan.
 
-#### 3. Menjalankan Server Sehari-hari (Cukup 1 Perintah Ini Saja)
+### 3. Menjalankan Server API Sehari-hari
+Untuk menyalakan server, cukup jalankan satu perintah ini:
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-- **Swagger UI Interaktif (OpenAPI)**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-- **Health Check**: `http://localhost:8000/api/v1/health`
+- Dokumentasi interaktif Swagger UI: `http://localhost:8000/docs`
+- Health check: `http://localhost:8000/api/v1/health`
 
-> **Catatan Penting Mengenai ChromaDB & Knowledge Base**:
-> - Anda **TIDAK PERLU** menjalankan `build_knowledge_base.py` atau `benchmark_rag.py` setiap kali ingin menyalakan server.
-> - File Knowledge Base bersih sudah tersimpan permanen di `dataset/kalerose_kb_clean.jsonl`.
-> - Saat `uvicorn app.main:app` dijalankan pertama kali (termasuk di komputer teman Full-Stack yang baru melakukan `git clone` di mana folder `chroma_db/` diabaikan oleh `.gitignore`), fungsi `load_or_build()` di `app/vector_store.py` akan **otomatis membangun index `chroma_db/`** dari `dataset/kalerose_kb_clean.jsonl`.
+> **Catatan tentang database ChromaDB:**
+> Anda tidak perlu menjalankan script preprocessing atau benchmark setiap kali mau menyalakan server. Data *knowledge base* bersih sudah tersimpan di folder `dataset/`. Apabila folder `chroma_db/` belum ada di komputer lokal (misalnya baru melakukan `git clone`), server akan otomatis membangun index ChromaDB saat pertama kali dijalankan.
 
-#### 4. Perintah Rebuild Data (Hanya Dijalankan Jika Ada Perubahan Data Mentah di `dataset/data_asli/`)
-Jalankan perintah berikut **hanya apabila** ada penambahan produk baru, perubahan harga katalog, atau pembaruan SOP di folder `dataset/data_asli/`:
+### 4. Perintah Rebuild Data (Hanya Jika Ada Perubahan Data Mentah)
+Jika di kemudian hari ada penambahan produk baru atau perubahan harga pada file teks di `dataset/data_asli/`, jalankan dua perintah ini untuk memperbarui data dan index:
 ```bash
-# 1. Rebuild Knowledge Base bersih (dataset/kalerose_kb_clean.jsonl)
 python scripts/build_knowledge_base.py
-
-# 2. Rebuild index ChromaDB & jalankan ulang benchmark perbandingan 2 konfigurasi
 python -m scripts.benchmark_rag
 ```
 
-### B. Kontrak API untuk Backend Full-Stack
-> **Penting (Sesuai Checklist Arsitektur)**: Layanan Gen AI ini diakses oleh **Backend Full-Stack** (Express/Node.js), bukan dipanggil langsung dari browser Frontend, sehingga Backend dapat menyimpan riwayat percakapan secara persisten ke database (Supabase).
+### 5. Menjalankan Pengujian
+```bash
+python -m scripts.evaluate_chatbot
+python -m pytest -v
+```
 
-#### 1. `POST /api/v1/chat` — Endpoint Utama Chatbot
-- **Request Body (`application/json`)**:
+---
+
+## Kontrak API untuk Integrasi Tim Full-Stack
+
+Layanan ini dirancang untuk dipanggil oleh **Backend aplikasi web** (misalnya Express/Node.js), bukan dipanggil langsung dari sisi browser frontend, agar riwayat percakapan dapat disimpan ke database utama oleh backend.
+
+### 1. `POST /api/v1/chat`
+Memproses pesan pelanggan dan mengembalikan jawaban chatbot beserta metadata intent, slot yang terdeteksi, sumber referensi katalog, serta tautan pengalihan WhatsApp.
+
+**Contoh Request:**
 ```json
 {
-  "session_id": "pelanggan-001",
+  "session_id": "sesi-pelanggan-01",
   "message": "Saya mau cari bunga untuk pacar",
   "top_k": 5
 }
 ```
-- **Response (`200 OK`)**:
+
+**Contoh Response (`200 OK`):**
 ```json
 {
   "status": "success",
-  "session_id": "pelanggan-001",
-  "reply": "Halo Kak! Untuk kebutuhan **pacar**, aku bantu pilihkan rangkaian bunga terbaik dari katalog **Kalerose Florist 2026** ya: ...",
+  "session_id": "sesi-pelanggan-01",
+  "reply": "Halo Kak! Untuk kebutuhan hadiah pacar, berikut beberapa pilihan rangkaian bunga dari katalog kami...",
   "intent": "rekomendasi_produk",
   "intent_confidence": 0.92,
   "is_out_of_context": false,
@@ -228,17 +220,18 @@ python -m scripts.benchmark_rag
       "sub_category": "Pink Edition",
       "price_display": "Rp450.000",
       "doc_type": "product",
-      "source_document": "2_Catalogue_Fresh_Flower_Kalerose_2026.txt",
+      "source_document": "katalog_fresh_flower.txt",
       "similarity_score": 0.6812
     }
   ],
   "needs_whatsapp_redirect": false,
-  "whatsapp_url": "https://wa.me/6285174140768?text=...",
-  "generation_engine": "gemini_api (gemini-2.5-flash) / grounded_rag_template",
+  "whatsapp_url": "https://wa.me/628xxxxxxxxxx?text=...",
+  "generation_engine": "gemini_api (gemini-2.5-flash)",
   "turn_count": 1
 }
 ```
-- **Response Error Validasi (`422 Unprocessable Entity`)**:
+
+**Contoh Response jika Input Kosong / Tidak Valid (`422 Unprocessable Entity`):**
 ```json
 {
   "status": "error",
@@ -248,30 +241,24 @@ python -m scripts.benchmark_rag
 }
 ```
 
-#### 2. Endpoint Pendukung Lainnya
-- `GET /api/v1/health` — Cek status layanan, jumlah chunk Knowledge Base, mode ChromaDB, dan status Gemini API.
-- `GET /api/v1/sessions/{session_id}` — Melihat *Dialog State* (`slots`, `turn_count`, `last_intent`, `history`) dari sesi pelanggan.
-- `DELETE /api/v1/sessions/{session_id}` — Mereset *Dialog State* sesi pelanggan.
-- `POST /api/v1/retrieve` — Menguji pencarian dokumen ChromaDB secara langsung.
+### 2. Endpoint Pendukung Lainnya
+- `GET /api/v1/health` — Mengecek kesiapan service, jumlah dokumen di *knowledge base*, dan status koneksi ChromaDB.
+- `GET /api/v1/sessions/{session_id}` — Melihat slot dan riwayat percakapan yang tersimpan pada sesi tertentu.
+- `DELETE /api/v1/sessions/{session_id}` — Mengosongkan state percakapan untuk sesi tertentu.
+- `POST /api/v1/retrieve` — Mengambil dokumen relevan dari ChromaDB secara langsung untuk keperluan debugging.
 
-#### 3. Contoh Pemanggilan dari Backend Express (Axios)
+### 3. Contoh Pemanggilan dari Backend Express (Axios)
 ```javascript
 import axios from "axios";
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
 
-export async function forwardChatToAIService(sessionId, userMessage) {
-  const response = await axios.post(`${AI_SERVICE_URL}/api/v1/chat`, {
+export async function sendChatToAIService(sessionId, message) {
+  const { data } = await axios.post(`${AI_SERVICE_URL}/api/v1/chat`, {
     session_id: sessionId,
-    message: userMessage,
+    message,
     top_k: 5,
   });
-  return response.data;
+  return data;
 }
-```
-
-### C. Menjalankan Pengujian Otomatis
-```bash
-python -m scripts.evaluate_chatbot
-python -m pytest -v
 ```
