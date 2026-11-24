@@ -1,9 +1,3 @@
-# Chatbot RAG & Klasifikasi Intent — UMKM Toko Bunga (Tim A26-CS004)
-
-Repositori ini berisi layanan backend AI untuk fitur chatbot pelanggan pada proyek capstone Asah 2026. Sistem dibangun menggunakan pendekatan Retrieval-Augmented Generation (RAG) yang dipadukan dengan klasifikasi intent, ekstraksi slot percakapan, serta pembatas topik (*guardrail*) agar jawaban chatbot tetap mengacu pada data katalog dan prosedur layanan mitra UMKM toko bunga.
-
----
-
 ## Latar Belakang Masalah
 
 Mitra UMKM bergerak di bidang penjualan rangkaian bunga (*fresh flower*, *artificial flower*, *money bouquet*, serta rangkaian khusus seperti *bloombox*, vas, dan *standing flower*). Sebelumnya, proses pelayanan pelanggan masih terkendala beberapa hal:
