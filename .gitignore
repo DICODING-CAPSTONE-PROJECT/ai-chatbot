@@ -1,0 +1,10 @@
+file_gitignore/
+graphify-out/
+.graphify_cache/
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+chroma_db/
+.pytest_cache/

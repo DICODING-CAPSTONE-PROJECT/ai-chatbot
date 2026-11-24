@@ -1,0 +1,34 @@
+"""
+Konfigurasi terpusat untuk layanan Chatbot RAG Kalerose Florist.
+Membaca environment variable dari file .env (jika ada).
+"""
+
+import os
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATASET_DIR = BASE_DIR / "dataset"
+KB_CLEAN_PATH = DATASET_DIR / "kalerose_kb_clean.jsonl"
+CHROMA_PERSIST_DIR = BASE_DIR / "chroma_db"
+
+# Gemini API Configuration
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+GEMINI_TIMEOUT_SECONDS = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "12.0"))
+
+# Local / Open-Source LLM Optional Configuration (Ollama / OpenAI-compatible local endpoint)
+LOCAL_LLM_ENABLED = os.getenv("LOCAL_LLM_ENABLED", "false").lower() in ("1", "true", "yes")
+LOCAL_LLM_BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://localhost:11434/v1").strip()
+LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b").strip()
+
+# Kalerose Official Contact
+KALEROSE_WA_NUMBER = os.getenv("KALEROSE_WA_NUMBER", "6285174140768").strip()
+KALEROSE_WA_DISPLAY = "0851-7414-0768"
+KALEROSE_IG = "@kaleroseflorist"
+KALEROSE_STORE_ADDRESS = "Jalan Nias 126 (Creative Space No. 316)"
