@@ -169,6 +169,9 @@ class KaleroseVectorStore:
                         "occasions": str(r.get("occasions", "")),
                         "flower_freshness": str(r.get("flower_freshness", "")),
                         "source_document": str(r.get("source_document", "")),
+                        "product_id": str(r.get("product_id", "")),
+                        "image_file": str(r.get("image_file", "")),
+                        "rag_status": str(r.get("rag_status", "")),
                     }
                     for r in records
                 ]

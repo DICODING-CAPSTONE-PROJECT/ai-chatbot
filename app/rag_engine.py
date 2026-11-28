@@ -401,10 +401,13 @@ class KaleroseRAGChatbot:
         sources_payload = [
             {
                 "chunk_id": d["chunk_id"],
+                "product_id": d.get("product_id", ""),
                 "product_name": d.get("product_name", ""),
                 "category": d.get("category", ""),
                 "sub_category": d.get("sub_category", ""),
                 "price_display": d.get("price_display", ""),
+                "image_file": d.get("image_file", ""),
+                "rag_status": d.get("rag_status", ""),
                 "doc_type": d.get("doc_type", ""),
                 "source_document": d.get("source_document", ""),
                 "similarity_score": d.get("similarity_score", 0.0),

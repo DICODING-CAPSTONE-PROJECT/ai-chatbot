@@ -76,10 +76,13 @@ class ChatRequest(BaseModel):
 
 class SourceItem(BaseModel):
     chunk_id: str
+    product_id: str = ""
     product_name: str
     category: str
     sub_category: str
     price_display: str
+    image_file: str = ""
+    rag_status: str = ""
     doc_type: str
     source_document: str
     similarity_score: float
@@ -142,6 +145,8 @@ def health_check() -> Dict[str, Any]:
         "gemini_api_configured": bool(GEMINI_API_KEY),
         "gemini_model": GEMINI_MODEL,
         "local_llm_enabled": LOCAL_LLM_ENABLED,
+        "external_intent_model_loaded": chatbot.intent_classifier.external_model is not None,
+        "external_intent_model_name": chatbot.intent_classifier.external_model_name,
         "whatsapp_contact": KALEROSE_WA_DISPLAY,
     }
 
