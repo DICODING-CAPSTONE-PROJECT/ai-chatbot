@@ -25,6 +25,7 @@ from app.config import (
     LOCAL_LLM_BASE_URL,
     LOCAL_LLM_ENABLED,
     LOCAL_LLM_MODEL,
+    LOCAL_LLM_TIMEOUT_SECONDS,
 )
 from app.dialog_state import DialogStateManager
 from app.intent_slots import IntentClassifierAdapter, extract_slots
@@ -106,7 +107,7 @@ class KaleroseRAGChatbot:
             "max_tokens": 500,
         }
         try:
-            with httpx.Client(timeout=8.0) as client:
+            with httpx.Client(timeout=LOCAL_LLM_TIMEOUT_SECONDS) as client:
                 resp = client.post(url, json=payload)
                 if resp.status_code == 200:
                     data = resp.json()
