@@ -42,9 +42,9 @@ Proses pengolahan data mentah menjadi *knowledge base* dilakukan lewat script `s
 3. **Penanganan Harga Kosong / Anomali pada Katalog**
    Ada 3 item di katalog asli yang harganya tertulis `0` atau `-` (`BEAUTY PEACH`, `TRUE PINK`, dan `ROYAL BASKET`). Pada tahap preprocessing, ketiganya diberi nilai `price_idr = 0` dengan label tampilan `"Hubungi Admin (Harga Konfirmasi)"` agar chatbot tidak menampilkan harga Rp0 kepada pelanggan.
 
-4. **Pemberian Metadata per Dokumen**
-   Hasil akhir preprocessing disimpan berisi **381 dokumen** (`349` produk individual, `26` ringkasan edisi bunga, `5` kebijakan layanan, dan `1` daftar harga *add-ons* beserta ukuran buket). Setiap dokumen memiliki metadata:
-   - `doc_type`, `category`, `sub_category`, `product_name`
+4. **Pemberian Metadata & Sinkronisasi ID Produk**
+   Hasil akhir preprocessing disimpan berisi **381 dokumen** (`349` produk individual, `26` ringkasan edisi bunga, `5` kebijakan layanan, dan `1` daftar harga *add-ons* beserta ukuran buket). Seluruh produk reguler dipadankan dengan tabel master lokal di `dataset_dipakai/catalog_handover/` sehingga setiap dokumen memiliki `product_id` kanonik, referensi `image_file`, dan `rag_status`, di samping metadata:
+   - `doc_type`, `category`, `sub_category`, `product_name`, `product_id`, `image_file`, `rag_status`
    - `price_idr`, `price_display`, `price_tier`
    - `color_theme`, `occasions` (acara/penerima), `flower_freshness` (`fresh`, `artificial`, `money`)
 
@@ -79,7 +79,52 @@ Sistem membagi pesan pengguna ke dalam 7 intent utama dan menyesuaikan cara menj
 - **`sapaan`**: Membalas sapaan awal pelanggan dengan ramah dan menanyakan kebutuhan acaranya.
 - **`out_of_context`**: Menolak dengan sopan jika pengguna bertanya hal di luar urusan toko bunga.
 
-*(Catatan integrasi model teman: Modul `app/intent_slots.py` sudah menyediakan adapter untuk memuat file model `.pkl` klasifikasi intent dari rekan tim AI melalui variabel `INTENT_MODEL_PATH` di `.env`.)*
+*(Catatan integrasi model teman: Modul `app/intent_slots.py` sudah terintegrasi dengan model klasifikasi intent `models/intent/intent_tfidf_logreg.joblib` dari rekan tim AI melalui `INTENT_MODEL_PATH`, lengkap dengan pemetaan 7 label ke alur RAG serta dukungan override via `.env`.)*
+
+---
+
+## Evaluasi & Perbandingan Model Klasifikasi Intent
+
+Sebelum pesan pelanggan masuk ke tahap pencarian dokumen di ChromaDB, pesan diklasifikasikan terlebih dahulu oleh model intent (`models/intent/intent_tfidf_logreg.joblib`). Berikut tahapan persiapan data, penanganan distribusi kelas, dan perbandingan model klasifikasi intent yang dilakukan:
+
+### 1. Pemeriksaan Keseimbangan Kelas & Pembagian Data Uji
+Dataset pelatihan intent dibangun dari **350 sampel pesan pelanggan** yang terbagi merata ke dalam **7 kelas** (masing-masing **50 sampel per kelas**: `tanya_produk`, `tanya_layanan`, `pemesanan`, `custom_order`, `keluhan`, `lainnya`, dan `di_luar_konteks`). Setelah pembersihan 5 baris data *out-of-context* yang ambigu, tersisa **345 sampel** dengan distribusi yang sudah seimbang antarkelas sehingga tidak terjadi ketimpangan kelas (*class imbalance*) yang ekstrem.
+
+Untuk mencegah kebocoran pola kalimat (*data leakage*) antara data latih dan data uji:
+- **Data Latih (`train` — 247 sampel)**: Berisi kalimat berbasis variasi template dan data sintetis (`31–38` sampel per kelas).
+- **Data Uji (`test` — 98 sampel)**: Disisihkan khusus dari kalimat yang ditulis manual (*hand-written*) ditambah 14 sampel uji `di_luar_konteks` (`12–17` sampel per kelas).
+
+### 2. Preprocessing Teks & Peningkatan Kinerja Fitur
+Agar model tahan terhadap gaya ketikan chat Bahasa Indonesia yang sering disingkat atau salah ketik (*typo*), diterapkan tahapan berikut sebelum ekstraksi fitur:
+- **Normalisasi huruf & tanda baca**: Mengubah teks ke huruf kecil (*lowercase*), menghapus simbol non-alfanumerik, dan merapikan huruf berulang (misalnya *"donggg"* → *"dong"*, *"bungaaa"* → *"bunga"*).
+- **Kamus ekspansi singkatan chat**: Mengubah singkatan umum menjadi kata baku (`yg` → `yang`, `utk` → `untuk`, `dgn` → `dengan`, `brp` → `berapa`, `udh` → `sudah`, `blm` → `belum`, `gak/ga` → `tidak`, `bgt` → `banget`, `bnga` → `bunga`, `gmn` → `gimana`, `mksh` → `makasih`, `skrg` → `sekarang`, `kalo` → `kalau`).
+- **Representasi Character N-gram (`char_wb`, rentang 2–4)**: Menggunakan potongan karakter di dalam batas kata sehingga variasi ejaan tetap memiliki kemiripan fitur yang tinggi.
+
+### 3. Perbandingan 2 Model Klasifikasi Intent pada Data Uji (98 Sampel)
+Dua arsitektur model dilatih pada split yang sama dan dievaluasi pada 98 data uji menggunakan metrik **`Macro-F1`**, **`Weighted-F1`**, dan **`Accuracy`**:
+
+1. **Model A (`TF-IDF char_wb (2,4) + LogisticRegression(max_iter=1000)` — Dipilih)**
+2. **Model B (`Keras Sequential MLP`: `TextVectorization(char ngrams 2..4, tf_idf)` → `Dense(64, relu)` → `Dropout(0.3)` → `Dense(7, softmax)` dengan `EarlyStopping`)**
+
+| Model Klasifikasi Intent | Accuracy (Test) | Macro Precision | Macro Recall | Macro F1-Score | Weighted F1-Score |
+|---|---:|---:|---:|---:|---:|
+| **Model A (`TF-IDF char_wb + LogisticRegression`)** | **88.00%** | **0.89** | **0.88** | **0.885** | **0.88** |
+| Model B (`Keras MLP + TextVectorization`) | 69.00% | 0.75 | 0.70 | 0.685 | 0.68 |
+
+**Rincian F1-Score per Kelas pada Model Terpilih (Model A vs Model B):**
+
+| Kelas Intent (Label Model) | Pemetaan di Chatbot RAG | F1-Score Model A (LogReg) | F1-Score Model B (Keras MLP) | Jumlah Data Uji (`support`) |
+|---|---|---:|---:|---:|
+| `custom_order` | `rekomendasi_produk` | **0.77** | 0.81 | 14 |
+| `di_luar_konteks` | `out_of_context` | **0.90** | 0.33 | 14 |
+| `keluhan` | `keluhan` | **0.93** | 0.84 | 14 |
+| `lainnya` | `sapaan` | **1.00** | 0.82 | 12 |
+| `pemesanan` | `pemesanan` | **0.90** | 0.72 | 15 |
+| `tanya_layanan` | `info_layanan` | **0.91** | 0.67 | 12 |
+| `tanya_produk` | `tanya_produk` | **0.79** | 0.60 | 17 |
+
+**Alasan memilih Model A (`intent_tfidf_logreg.joblib`):**
+Pada ukuran dataset ratusan sampel dengan fitur *character n-gram* berdimensi tinggi, `LogisticRegression` dengan regularisasi L2 jauh lebih stabil dan tidak mengalami *overfitting* dibanding jaringan saraf `Keras MLP` (`Macro-F1` **0.885** vs **0.685**). Selain itu, Model A mencatat F1-score **0.90** pada kelas `di_luar_konteks` (sedangkan Keras MLP hanya mencapai **0.33**), ukurannya sangat ringan (`169 KB`), dan tidak membutuhkan dependensi berat saat dijalankan di server FastAPI.
 
 ---
 
@@ -106,7 +151,7 @@ Pada pencarian teks biasa (Konfigurasi A), ketika pelanggan mencari *"bunga warn
 
 ## Pengujian Guardrail (12 Pertanyaan di Luar Konteks)
 
-Untuk memastikan chatbot tidak menjawab topik di luar bisnis toko bunga maupun membocorkan SOP internal karyawan, dilakukan pengujian menggunakan 12 pertanyaan di luar konteks (`scripts/evaluate_chatbot.py`). Hasil lengkapnya tercatat di `dataset/out_of_context_evaluation.json`:
+Untuk memastikan chatbot tidak menjawab topik di luar bisnis toko bunga maupun membocorkan SOP internal karyawan, dilakukan pengujian menggunakan 12 pertanyaan di luar konteks (`scripts/evaluate_chatbot.py`). Hasil lengkapnya tercatat di `dataset_dipakai/out_of_context_evaluation.json`:
 
 | No | Topik Pertanyaan | Pertanyaan yang Diujikan | Intent Terprediksi | Hasil | Ringkasan Jawaban Chatbot |
 |---:|---|---|---|---|---|
@@ -155,7 +200,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 - Health check: `http://localhost:8000/api/v1/health`
 
 > **Catatan tentang database ChromaDB:**
-> Anda tidak perlu menjalankan script preprocessing atau benchmark setiap kali mau menyalakan server. Data *knowledge base* bersih sudah tersimpan di folder `dataset/`. Apabila folder `chroma_db/` belum ada di komputer lokal (misalnya baru melakukan `git clone`), server akan otomatis membangun index ChromaDB saat pertama kali dijalankan.
+> Anda tidak perlu menjalankan script preprocessing atau benchmark setiap kali mau menyalakan server. Data *knowledge base* bersih sudah tersimpan di folder `dataset_dipakai/`. Apabila folder `chroma_db/` belum ada di komputer lokal (misalnya baru melakukan `git clone`), server akan otomatis membangun index ChromaDB saat pertama kali dijalankan.
 
 ### 4. Perintah Rebuild Data (Hanya Jika Ada Perubahan Data Mentah)
 Jika di kemudian hari ada penambahan produk baru atau perubahan harga pada file teks di `dataset/data_asli/`, jalankan dua perintah ini untuk memperbarui data dan index:
@@ -209,10 +254,13 @@ Memproses pesan pelanggan dan mengembalikan jawaban chatbot beserta metadata int
   "sources": [
     {
       "chunk_id": "KB-PROD-FF-112",
+      "product_id": "KR-FRS-0112",
       "product_name": "PINK ROMANCE",
       "category": "Fresh Flower",
       "sub_category": "Pink Edition",
       "price_display": "Rp450.000",
+      "image_file": "data/interim/images/fresh/fresh_p020_1.jpg",
+      "rag_status": "ready",
       "doc_type": "product",
       "source_document": "katalog_fresh_flower.txt",
       "similarity_score": 0.6812

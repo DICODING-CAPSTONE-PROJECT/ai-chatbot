@@ -35,6 +35,8 @@ def test_health_and_openapi_docs():
     assert data["status"] == "ok"
     assert data["team_id"] == "A26-CS004"
     assert data["knowledge_base_chunks"] >= 350
+    assert data["external_intent_model_loaded"] is True
+    assert data["external_intent_model_name"] == "intent_tfidf_logreg.joblib"
 
     openapi_resp = client.get("/openapi.json")
     assert openapi_resp.status_code == 200
@@ -52,6 +54,8 @@ def test_multi_turn_intent_and_slot_adaptation():
     assert d1["intent"] == "rekomendasi_produk"
     assert d1["slots"].get("occasion") == "pacar"
     assert len(d1["sources"]) > 0
+    prod_sources = [s for s in d1["sources"] if s["doc_type"] == "product"]
+    assert any(s.get("product_id", "").startswith("KR-") and s.get("image_file") for s in prod_sources)
 
     # Turn 2: User menambahkan budget & warna tanpa mengulang kata "untuk pacar"
     r2 = client.post("/api/v1/chat", json={"session_id": session_id, "message": "Budgetnya maksimal 450 ribu warna pink"})
