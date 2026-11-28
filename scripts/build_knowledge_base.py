@@ -14,11 +14,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_ASLI_DIR = BASE_DIR / "dataset" / "data_asli"
-KATALOG_DIR = DATA_ASLI_DIR / "katalog_bunga"
-HASIL_TEMAN_DIR = BASE_DIR / "dataset" / "hasil_teman"
-OUTPUT_KB_PATH = BASE_DIR / "dataset" / "kalerose_kb_clean.jsonl"
-OUTPUT_REPORT_PATH = BASE_DIR / "dataset" / "kb_preprocessing_report.json"
+DATASET_DIR = BASE_DIR / "dataset_dipakai"
+KATALOG_DIR = DATASET_DIR / "katalog_bunga"
+SOP_REVIEW_PATH = DATASET_DIR / "kalerose_rag_review_recommendations.csv"
+HANDOVER_DIR = DATASET_DIR / "catalog_handover"
+OUTPUT_KB_PATH = DATASET_DIR / "kalerose_kb_clean.jsonl"
+OUTPUT_REPORT_PATH = DATASET_DIR / "kb_preprocessing_report.json"
 
 # Manual corrections on hasil_teman CSV review
 MANUAL_INTERNAL_ONLY_OVERRIDES = {"RAG-0032", "RAG-0035", "RAG-0036", "RAG-0041"}
@@ -515,7 +516,7 @@ def parse_edition_catalogue(
 
 def audit_sop_filtering() -> Dict[str, Any]:
     """Ringkas hasil filtering dari kalerose_rag_review_recommendations.csv."""
-    csv_path = HASIL_TEMAN_DIR / "kalerose_rag_review_recommendations.csv"
+    csv_path = SOP_REVIEW_PATH
     excluded_internal = []
     excluded_sysprompt = []
     rewritten_into_policies = []
@@ -538,6 +539,112 @@ def audit_sop_filtering() -> Dict[str, Any]:
         "moved_to_system_prompt_count": len(excluded_sysprompt),
         "moved_to_system_prompt_chunk_ids": excluded_sysprompt,
         "consolidated_and_rewritten_source_chunk_ids": rewritten_into_policies,
+    }
+
+
+def _norm_key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+def _load_handover_csv(filename: str) -> List[Dict[str, str]]:
+    path = HANDOVER_DIR / filename
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def enrich_chunks_with_handover(all_chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Memperkaya chunk Knowledge Base dengan dataset handover lokal (dataset/catalog_handover/):
+    - product_master.csv -> product_id kanonik (KR-...), image_file, validation_status
+    - product_attributes.csv -> arrangement_type, hint_flower, hint_occasion
+    - product_knowledge.csv -> rag_status, price_validation_result
+    """
+    pm_rows = _load_handover_csv("product_master.csv")
+    pa_rows = _load_handover_csv("product_attributes.csv")
+    pk_rows = _load_handover_csv("product_knowledge.csv")
+
+    pa_by_id = {r["product_id"]: r for r in pa_rows if r.get("product_id")}
+    pk_by_id = {r["product_id"]: r for r in pk_rows if r.get("product_id")}
+
+    cat_map = {
+        "Fresh Flower": "FRESH",
+        "Artificial Flower": "ARTIFICIAL",
+        "Special Arrangements": "SPECIAL",
+    }
+
+    by_cat_name: Dict[Tuple[str, str], List[Dict[str, str]]] = {}
+    for r in pm_rows:
+        sc = r.get("source_catalog", "")
+        for col in ("name_std", "name_raw"):
+            key = (sc, _norm_key(r.get(col, "")))
+            if key[1]:
+                by_cat_name.setdefault(key, []).append(r)
+
+    used_ids = set()
+    matched_products = 0
+    rag_status_counts: Dict[str, int] = {}
+
+    for chunk in all_chunks:
+        # Default fields for uniform schema across all doc_types
+        chunk.setdefault("product_id", "")
+        chunk.setdefault("image_file", "")
+        chunk.setdefault("rag_status", "ready")
+        chunk.setdefault("price_validation_result", "")
+
+        if chunk.get("doc_type") != "product" or chunk.get("category") == "Money Bouquet":
+            continue
+
+        sc = cat_map.get(chunk.get("category", ""), "")
+        candidates = by_cat_name.get((sc, _norm_key(chunk.get("product_name", ""))), [])
+        if not candidates:
+            continue
+
+        # Disambiguate duplicate names by unused product_id, price_idr, and collection
+        unused = [c for c in candidates if c["product_id"] not in used_ids] or candidates
+        chunk_price = int(chunk.get("price_idr") or 0)
+        chunk_sub = _norm_key(chunk.get("sub_category", ""))
+
+        def _score_candidate(cand: Dict[str, str]) -> Tuple[int, int]:
+            cand_price = int(float(cand.get("price_idr") or 0))
+            price_match = 1 if cand_price == chunk_price else 0
+            cand_col = _norm_key(cand.get("collection", ""))
+            col_match = 1 if cand_col and cand_col in chunk_sub else 0
+            return (price_match, col_match)
+
+        best = max(unused, key=_score_candidate)
+        pid = best["product_id"]
+        used_ids.add(pid)
+        matched_products += 1
+
+        pa = pa_by_id.get(pid, {})
+        pk = pk_by_id.get(pid, {})
+
+        chunk["product_id"] = pid
+        chunk["image_file"] = best.get("image_file", "")
+        chunk["rag_status"] = pk.get("rag_status") or "ready"
+        chunk["price_validation_result"] = pk.get("price_validation_result", "")
+
+        rag_status_counts[chunk["rag_status"]] = rag_status_counts.get(chunk["rag_status"], 0) + 1
+
+        # Enrich occasions with handover hints if available
+        extra_hints = [
+            h.strip()
+            for h in (pa.get("hint_occasion", ""), pa.get("hint_flower", ""), pa.get("arrangement_type", ""))
+            if h and h.strip()
+        ]
+        if extra_hints:
+            existing_occ = [o.strip() for o in chunk.get("occasions", "").split(",") if o.strip()]
+            merged_occ = list(dict.fromkeys(existing_occ + extra_hints))
+            chunk["occasions"] = ", ".join(merged_occ)
+
+    return {
+        "handover_dir_present": HANDOVER_DIR.exists(),
+        "product_master_rows": len(pm_rows),
+        "matched_products_with_canonical_id": matched_products,
+        "matched_with_image_file": sum(1 for c in all_chunks if c.get("image_file")),
+        "rag_status_distribution": rag_status_counts,
     }
 
 
@@ -585,6 +692,9 @@ def main() -> None:
     )
     all_chunks.extend(sa_chunks)
 
+    # 6. Enrich with local handover CSVs (product_id, image_file, rag_status, hints)
+    handover_summary = enrich_chunks_with_handover(all_chunks)
+
     # Write clean JSONL
     with open(OUTPUT_KB_PATH, "w", encoding="utf-8") as f:
         for chunk in all_chunks:
@@ -602,6 +712,7 @@ def main() -> None:
         "total_clean_kb_chunks": len(all_chunks),
         "by_doc_type": doc_type_counts,
         "by_category": cat_counts,
+        "handover_enrichment_summary": handover_summary,
         "sop_filtering_summary": sop_audit,
         "price_anomalies_handled": anomalies_log,
         "duplicate_entries_detected": duplicates_log,

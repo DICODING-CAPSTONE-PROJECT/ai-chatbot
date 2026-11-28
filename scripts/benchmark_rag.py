@@ -18,7 +18,7 @@ from typing import Any, Dict, List
 from app.config import BASE_DIR, CHROMA_PERSIST_DIR
 from app.vector_store import KaleroseVectorStore, load_kb_records
 
-BENCHMARK_OUTPUT_PATH = BASE_DIR / "dataset" / "rag_benchmark_results.json"
+BENCHMARK_OUTPUT_PATH = BASE_DIR / "dataset_dipakai" / "rag_benchmark_results.json"
 
 # 20 Pertanyaan Uji Pelanggan Kalerose Florist beserta kriteria relevansi ground-truth
 BENCHMARK_QUERIES: List[Dict[str, Any]] = [

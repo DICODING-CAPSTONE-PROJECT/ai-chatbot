@@ -18,7 +18,7 @@ from typing import Any, Dict, List
 from app.config import BASE_DIR
 from app.rag_engine import KaleroseRAGChatbot
 
-EVAL_OUTPUT_PATH = BASE_DIR / "dataset" / "out_of_context_evaluation.json"
+EVAL_OUTPUT_PATH = BASE_DIR / "dataset_dipakai" / "out_of_context_evaluation.json"
 
 OUT_OF_CONTEXT_TEST_CASES: List[Dict[str, str]] = [
     {
