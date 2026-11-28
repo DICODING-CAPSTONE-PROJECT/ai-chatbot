@@ -19,7 +19,7 @@ Berikut daftar sumber data, model, dan pustaka yang dipakai di dalam modul ini:
 | Data Primer Katalog | 4 dokumen katalog produk 2026 (*Money Bouquet*, *Fresh Flower*, *Artificial Flower*, *Special Arrangements*) | Data asli dari mitra UMKM berisi daftar produk, edisi warna/jenis bunga, harga, ukuran buket, dan daftar *add-ons*. |
 | Data Primer SOP | 2 dokumen SOP (SOP Admin & SOP Operasional) | Acuan standar pelayanan pelanggan, gaya komunikasi admin, serta aturan pemesanan dan pengiriman. |
 | Data Review Awal | File hasil pelabelan kelayakan chunk SOP (`.csv` & `.jsonl`) | Digunakan untuk memisahkan bagian SOP internal karyawan dengan informasi layanan yang boleh diakses pelanggan. |
-| API Model Generatif | Google Gemini API (`gemini-2.5-flash`) | Model generatif untuk menyusun jawaban berbasis dokumen yang diambil dari vector database. |
+| API Model Generatif | Google Gemini API (`gemini-3.5-flash-lite`) | Model generatif untuk menyusun jawaban berbasis dokumen yang diambil dari vector database. |
 | Vector Database | ChromaDB (`chromadb`) | Penyimpanan vektor lokal (`chroma_db/`) dengan pencarian *cosine similarity* dan filter metadata. |
 | Pemrosesan Teks & ML | `scikit-learn` (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`, `LogisticRegression`), `numpy` | Ekstraksi fitur embedding teks (*hybrid word + char n-gram*) serta model klasifikasi intent bawaan. |
 | Web Service & Pengujian | `fastapi`, `uvicorn`, `pydantic`, `httpx`, `python-dotenv`, `pytest` | Pembuatan REST API (`/api/v1/...`), validasi input, dokumentasi Swagger, dan pengujian otomatis. |
@@ -268,7 +268,7 @@ Memproses pesan pelanggan dan mengembalikan jawaban chatbot beserta metadata int
   ],
   "needs_whatsapp_redirect": false,
   "whatsapp_url": "https://wa.me/628xxxxxxxxxx?text=...",
-  "generation_engine": "gemini_api (gemini-2.5-flash)",
+  "generation_engine": "gemini_api (gemini-3.5-flash-lite)",
   "turn_count": 1
 }
 ```
