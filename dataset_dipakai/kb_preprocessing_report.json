@@ -1,0 +1,135 @@
+{
+  "total_clean_kb_chunks": 381,
+  "by_doc_type": {
+    "policy_faq": 5,
+    "addons_pricelist": 1,
+    "edition_overview": 26,
+    "product": 349
+  },
+  "by_category": {
+    "Layanan & Kebijakan": 5,
+    "Add-Ons": 1,
+    "Money Bouquet": 8,
+    "Fresh Flower": 177,
+    "Artificial Flower": 108,
+    "Special Arrangements": 82
+  },
+  "handover_enrichment_summary": {
+    "handover_dir_present": true,
+    "product_master_rows": 342,
+    "matched_products_with_canonical_id": 342,
+    "matched_with_image_file": 342,
+    "rag_status_distribution": {
+      "ready": 291,
+      "needs_confirmation": 48,
+      "no_price": 3
+    }
+  },
+  "sop_filtering_summary": {
+    "total_original_sop_chunks": 43,
+    "hard_excluded_internal_chunks_count": 28,
+    "hard_excluded_internal_chunk_ids": [
+      "RAG-0001",
+      "RAG-0005",
+      "RAG-0008",
+      "RAG-0009",
+      "RAG-0010",
+      "RAG-0011",
+      "RAG-0012",
+      "RAG-0013",
+      "RAG-0014",
+      "RAG-0015",
+      "RAG-0016",
+      "RAG-0017",
+      "RAG-0018",
+      "RAG-0019",
+      "RAG-0020",
+      "RAG-0021",
+      "RAG-0022",
+      "RAG-0023",
+      "RAG-0030",
+      "RAG-0031",
+      "RAG-0032",
+      "RAG-0034",
+      "RAG-0035",
+      "RAG-0036",
+      "RAG-0039",
+      "RAG-0040",
+      "RAG-0041",
+      "RAG-0043"
+    ],
+    "moved_to_system_prompt_count": 3,
+    "moved_to_system_prompt_chunk_ids": [
+      "RAG-0027",
+      "RAG-0028",
+      "RAG-0042"
+    ],
+    "consolidated_and_rewritten_source_chunk_ids": [
+      "RAG-0002",
+      "RAG-0003",
+      "RAG-0004",
+      "RAG-0006",
+      "RAG-0007",
+      "RAG-0024",
+      "RAG-0025",
+      "RAG-0026",
+      "RAG-0029",
+      "RAG-0033",
+      "RAG-0037",
+      "RAG-0038"
+    ]
+  },
+  "price_anomalies_handled": [
+    {
+      "source_document": "3_Catalogue_Artificial_Flower_Kalerose_2026.txt",
+      "edition": "Peach Edition",
+      "product_name": "BEAUTY PEACH",
+      "raw_price": "0",
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+    },
+    {
+      "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
+      "edition": "Bloombox Arrangements",
+      "product_name": "TRUE PINK",
+      "raw_price": "-",
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+    },
+    {
+      "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
+      "edition": "Bag & Cake",
+      "product_name": "ROYAL BASKET",
+      "raw_price": "0",
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+    }
+  ],
+  "duplicate_entries_detected": [
+    {
+      "source_document": "2_Catalogue_Fresh_Flower_Kalerose_2026.txt",
+      "edition": "Lily Edition",
+      "product_name": "GARDEN LILY",
+      "price_display": "Rp1.200.000",
+      "occurrence": 2
+    },
+    {
+      "source_document": "3_Catalogue_Artificial_Flower_Kalerose_2026.txt",
+      "edition": "Purple Edition",
+      "product_name": "PETITE PURPLE",
+      "price_display": "Rp285.000",
+      "occurrence": 2
+    },
+    {
+      "source_document": "3_Catalogue_Artificial_Flower_Kalerose_2026.txt",
+      "edition": "Blue Edition",
+      "product_name": "BLUE GRAD",
+      "price_display": "Rp350.000",
+      "occurrence": 2
+    },
+    {
+      "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
+      "edition": "Bag & Cake",
+      "product_name": "BAG WITH CAKE",
+      "price_display": "Rp450.000",
+      "occurrence": 2
+    }
+  ]
+}

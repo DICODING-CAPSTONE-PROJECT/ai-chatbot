@@ -1,0 +1,822 @@
+{
+  "knowledge_base_size": 381,
+  "chromadb_persist_dir": "D:\\Users\\Natan\\7-coding\\event\\dicoding\\capstone_project\\chatbot\\chroma_db",
+  "comparison_table": [
+    {
+      "mode": "baseline_word_unfiltered",
+      "collection_name": "kalerose_kb_baseline",
+      "num_queries": 20,
+      "avg_latency_ms_per_query": 8.21,
+      "MRR": 0.8167,
+      "Precision@3": 0.7083,
+      "HitRate@3": 0.9,
+      "Precision@5": 0.71,
+      "HitRate@5": 0.9
+    },
+    {
+      "mode": "hybrid_ngram_metadata",
+      "collection_name": "kalerose_kb_hybrid",
+      "num_queries": 20,
+      "avg_latency_ms_per_query": 28.72,
+      "MRR": 1.0,
+      "Precision@3": 0.9417,
+      "HitRate@3": 1.0,
+      "Precision@5": 0.915,
+      "HitRate@5": 1.0
+    }
+  ],
+  "selected_model": "hybrid_ngram_metadata (Konfigurasi B)",
+  "selection_reason": "Konfigurasi B (Hybrid Word+Char N-gram SVD + Metadata-Aware Filtering) memberikan peningkatan signifikan pada Precision@3, Precision@5, HitRate@3, dan MRR dibanding Baseline karena mampu menangani variasi ejaan Bahasa Indonesia sekaligus memfilter batas anggaran (budget_max), kategori bunga, warna, dan intent layanan secara presisi.",
+  "details": {
+    "baseline_word_unfiltered": {
+      "summary": {
+        "mode": "baseline_word_unfiltered",
+        "collection_name": "kalerose_kb_baseline",
+        "num_queries": 20,
+        "avg_latency_ms_per_query": 8.21,
+        "MRR": 0.8167,
+        "Precision@3": 0.7083,
+        "HitRate@3": 0.9,
+        "Precision@5": 0.71,
+        "HitRate@5": 0.9
+      },
+      "per_query": [
+        {
+          "id": "Q01",
+          "query": "Saya mau cari bunga warna merah yang romantis untuk pacar budget maksimal 500 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-025",
+            "KB-ED-FF-03",
+            "KB-PROD-FF-029"
+          ],
+          "top_retrieved_names": [
+            "RED TULIPS",
+            "Koleksi Fresh Flower - Tulip Edition",
+            "SUN TULIP"
+          ],
+          "reciprocal_rank": 0.0,
+          "precision@3": 0.0,
+          "hit@3": 0.0,
+          "precision@5": 0.0,
+          "hit@5": 0.0
+        },
+        {
+          "id": "Q02",
+          "query": "Ada buket bunga matahari (sunflower) untuk hadiah wisuda teman di bawah 350 ribu?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-021",
+            "KB-PROD-FF-022",
+            "KB-PROD-FF-019"
+          ],
+          "top_retrieved_names": [
+            "SUNDAY PAPER",
+            "SUN GARDEN",
+            "YELLOW HOUR"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q03",
+          "query": "Berapa harga jasa rangkai money bouquet buket uang 21 sampai 30 lembar?",
+          "top_retrieved_ids": [
+            "KB-ED-MONEY",
+            "KB-PROD-MB-04",
+            "KB-PROD-MB-03"
+          ],
+          "top_retrieved_names": [
+            "Katalog Lengkap Money Bouquet (Buket Uang) Kalerose 2026",
+            "Money Bouquet (51 - 70 Lembar)",
+            "Money Bouquet (31 - 50 Lembar)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q04",
+          "query": "Saya cari bunga artificial (bunga palsu) warna pink yang awet budget 350 ribuan",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-132",
+            "KB-PROD-AF-010",
+            "KB-PROD-AF-005"
+          ],
+          "top_retrieved_names": [
+            "RED ROSES",
+            "SWEET PINK",
+            "PINK VIBRANT"
+          ],
+          "reciprocal_rank": 0.5,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "precision@5": 0.4,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q05",
+          "query": "Berapa harga buket STARRY NIGHT lily edition?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-001",
+            "KB-PROD-FF-002",
+            "KB-PROD-FF-014"
+          ],
+          "top_retrieved_names": [
+            "STARRY NIGHT",
+            "TWILIGHT LILY",
+            "BABY LILY"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q06",
+          "query": "Ada rangkaian bunga di dalam vas (vas arrangements) anggrek orchid untuk hadiah ibu?",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-046",
+            "KB-PROD-SA-051",
+            "KB-PROD-SA-039"
+          ],
+          "top_retrieved_names": [
+            "EARTHY VAS",
+            "VIBRANT VAS",
+            "SINGLE ORCHID"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q07",
+          "query": "Rekomendasi standing flower untuk acara grand opening toko baru",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-076",
+            "KB-PROD-SA-075",
+            "KB-PROD-SA-078"
+          ],
+          "top_retrieved_names": [
+            "WHITE",
+            "PEACH",
+            "SUNLIT WHITE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q08",
+          "query": "Ada paket bunga plus kue (bag & cake) atau teddy bag untuk kejutan ulang tahun?",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-063",
+            "KB-PROD-SA-065",
+            "KB-PROD-SA-062"
+          ],
+          "top_retrieved_names": [
+            "BAG WITH CAKE",
+            "BAG WITH CAKE",
+            "TEDDY BAG_B"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q09",
+          "query": "Bagaimana cara pesan bunga di Kalerose dan apa saja format ordernya?",
+          "top_retrieved_ids": [
+            "KB-POL-001",
+            "KB-POL-003",
+            "KB-POL-006"
+          ],
+          "top_retrieved_names": [
+            "Panduan Cara Pemesanan (How to Order)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund",
+            "Informasi Kontak, Alamat Toko, Workshop, Event, dan Creative Space NO. 316"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q10",
+          "query": "Apakah pembayaran di Kalerose bisa DP dulu atau harus langsung lunas?",
+          "top_retrieved_ids": [
+            "KB-POL-002",
+            "KB-POL-004",
+            "KB-POL-003"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Pembayaran (Payment & DP)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q11",
+          "query": "Kalau sudah bayar apakah pesanan bisa di-refund atau reschedule jadwal pengiriman?",
+          "top_retrieved_ids": [
+            "KB-POL-003",
+            "KB-POL-004",
+            "KB-PROD-MB-01"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Money Bouquet (1 - 20 Lembar)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q12",
+          "query": "Bisa pesan buket dadakan (urgent order) untuk hari ini juga? Berapa lama prosesnya?",
+          "top_retrieved_ids": [
+            "KB-POL-004",
+            "KB-POL-003",
+            "KB-POL-001"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund",
+            "Panduan Cara Pemesanan (How to Order)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q13",
+          "query": "Berapa harga tambahan add-ons boneka wisuda, coklat, polaroid, dan kartu ucapan?",
+          "top_retrieved_ids": [
+            "KB-POL-005",
+            "KB-PROD-MB-01",
+            "KB-PROD-MB-02"
+          ],
+          "top_retrieved_names": [
+            "Daftar Harga Add-Ons & Pilihan Ukuran Buket (Bouquet Size)",
+            "Money Bouquet (1 - 20 Lembar)",
+            "Money Bouquet (21 - 30 Lembar)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q14",
+          "query": "Di mana alamat toko Kalerose Florist, nomor WhatsApp, dan apakah boleh datang lihat-lihat di space No 316?",
+          "top_retrieved_ids": [
+            "KB-POL-006",
+            "KB-POL-001",
+            "KB-POL-003"
+          ],
+          "top_retrieved_names": [
+            "Informasi Kontak, Alamat Toko, Workshop, Event, dan Creative Space NO. 316",
+            "Panduan Cara Pemesanan (How to Order)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q15",
+          "query": "Cari buket bunga tulip segar (tulip edition) untuk anniversary",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-030",
+            "KB-PROD-FF-031",
+            "KB-PROD-FF-026"
+          ],
+          "top_retrieved_names": [
+            "RUSTIC TULIP",
+            "WHITE TULIP",
+            "TULIP SERENADE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 0.6,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q16",
+          "query": "Rekomendasi bloombox flower arrangement warna merah atau pink di bawah 900 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-035",
+            "KB-PROD-SA-016",
+            "KB-PROD-SA-009"
+          ],
+          "top_retrieved_names": [
+            "AR_SWEET PINK",
+            "DEEP PINK",
+            "PINK ROMANCE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "precision@5": 0.8,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q17",
+          "query": "Ada buket bunga segar warna biru (blue edition) budget maksimal 500 ribu?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-076",
+            "KB-PROD-FF-071",
+            "KB-PROD-FF-080"
+          ],
+          "top_retrieved_names": [
+            "BLUE MIST",
+            "BLUE POEM",
+            "SNOW BLUE"
+          ],
+          "reciprocal_rank": 0.3333,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q18",
+          "query": "Bunga warna ungu (purple edition) yang elegan di bawah 450 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-AF-039",
+            "KB-PROD-FF-065",
+            "KB-PROD-AF-034"
+          ],
+          "top_retrieved_names": [
+            "HOLA PURPLE",
+            "DEEP PURPLE",
+            "ITS PURPLE"
+          ],
+          "reciprocal_rank": 0.5,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "precision@5": 0.6,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q19",
+          "query": "Buket bunga murah budget 200 ribuan sampai 250 ribuan untuk hadiah sahabat",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-026",
+            "KB-PROD-SA-042",
+            "KB-PROD-FF-054"
+          ],
+          "top_retrieved_names": [
+            "TULIP SERENADE",
+            "COMBI ROYALE",
+            "BLOOM BURST"
+          ],
+          "reciprocal_rank": 0.0,
+          "precision@3": 0.0,
+          "hit@3": 0.0,
+          "precision@5": 0.0,
+          "hit@5": 0.0
+        },
+        {
+          "id": "Q20",
+          "query": "Apa saja pilihan ukuran buket (bouquet size) yang tersedia di Kalerose?",
+          "top_retrieved_ids": [
+            "KB-POL-005",
+            "KB-POL-004",
+            "KB-ED-MONEY"
+          ],
+          "top_retrieved_names": [
+            "Daftar Harga Add-Ons & Pilihan Ukuran Buket (Bouquet Size)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Katalog Lengkap Money Bouquet (Buket Uang) Kalerose 2026"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        }
+      ]
+    },
+    "hybrid_ngram_metadata": {
+      "summary": {
+        "mode": "hybrid_ngram_metadata",
+        "collection_name": "kalerose_kb_hybrid",
+        "num_queries": 20,
+        "avg_latency_ms_per_query": 28.72,
+        "MRR": 1.0,
+        "Precision@3": 0.9417,
+        "HitRate@3": 1.0,
+        "Precision@5": 0.915,
+        "HitRate@5": 1.0
+      },
+      "per_query": [
+        {
+          "id": "Q01",
+          "query": "Saya mau cari bunga warna merah yang romantis untuk pacar budget maksimal 500 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-139",
+            "KB-PROD-AF-042",
+            "KB-PROD-FF-131"
+          ],
+          "top_retrieved_names": [
+            "ROCEA",
+            "RED ROMANCE",
+            "DARK ROMANCE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q02",
+          "query": "Ada buket bunga matahari (sunflower) untuk hadiah wisuda teman di bawah 350 ribu?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-021",
+            "KB-PROD-FF-023",
+            "KB-PROD-FF-018"
+          ],
+          "top_retrieved_names": [
+            "SUNDAY PAPER",
+            "SUNSET GARDEN",
+            "GOLDEN SUN"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 0.8,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q03",
+          "query": "Berapa harga jasa rangkai money bouquet buket uang 21 sampai 30 lembar?",
+          "top_retrieved_ids": [
+            "KB-ED-MONEY",
+            "KB-PROD-MB-07",
+            "KB-PROD-MB-06"
+          ],
+          "top_retrieved_names": [
+            "Katalog Lengkap Money Bouquet (Buket Uang) Kalerose 2026",
+            "Money Bouquet (> 100 Lembar)",
+            "Money Bouquet (91 - 100 Lembar)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.5,
+          "hit@3": 1.0,
+          "precision@5": 0.5,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q04",
+          "query": "Saya cari bunga artificial (bunga palsu) warna pink yang awet budget 350 ribuan",
+          "top_retrieved_ids": [
+            "KB-PROD-AF-010",
+            "KB-PROD-AF-007",
+            "KB-PROD-AF-014"
+          ],
+          "top_retrieved_names": [
+            "SWEET PINK",
+            "VELVET PINK",
+            "PRETTY PINK"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q05",
+          "query": "Berapa harga buket STARRY NIGHT lily edition?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-001",
+            "KB-PROD-FF-010",
+            "KB-PROD-FF-002"
+          ],
+          "top_retrieved_names": [
+            "STARRY NIGHT",
+            "MIDNIGHT LILY",
+            "TWILIGHT LILY"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "precision@5": 0.2,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q06",
+          "query": "Ada rangkaian bunga di dalam vas (vas arrangements) anggrek orchid untuk hadiah ibu?",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-046",
+            "KB-PROD-SA-051",
+            "KB-PROD-SA-055"
+          ],
+          "top_retrieved_names": [
+            "EARTHY VAS",
+            "VIBRANT VAS",
+            "AR_EARTHY"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q07",
+          "query": "Rekomendasi standing flower untuk acara grand opening toko baru",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-075",
+            "KB-PROD-SA-078",
+            "KB-PROD-SA-076"
+          ],
+          "top_retrieved_names": [
+            "PEACH",
+            "SUNLIT WHITE",
+            "WHITE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q08",
+          "query": "Ada paket bunga plus kue (bag & cake) atau teddy bag untuk kejutan ulang tahun?",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-062",
+            "KB-PROD-SA-060",
+            "KB-PROD-SA-059"
+          ],
+          "top_retrieved_names": [
+            "TEDDY BAG_B",
+            "TEDDY BAG FRESH",
+            "TEDDY BAG PINK"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q09",
+          "query": "Bagaimana cara pesan bunga di Kalerose dan apa saja format ordernya?",
+          "top_retrieved_ids": [
+            "KB-POL-001",
+            "KB-POL-004",
+            "KB-POL-003"
+          ],
+          "top_retrieved_names": [
+            "Panduan Cara Pemesanan (How to Order)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q10",
+          "query": "Apakah pembayaran di Kalerose bisa DP dulu atau harus langsung lunas?",
+          "top_retrieved_ids": [
+            "KB-POL-002",
+            "KB-POL-004",
+            "KB-POL-003"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Pembayaran (Payment & DP)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q11",
+          "query": "Kalau sudah bayar apakah pesanan bisa di-refund atau reschedule jadwal pengiriman?",
+          "top_retrieved_ids": [
+            "KB-POL-003",
+            "KB-POL-002",
+            "KB-POL-004"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund",
+            "Ketentuan Pembayaran (Payment & DP)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q12",
+          "query": "Bisa pesan buket dadakan (urgent order) untuk hari ini juga? Berapa lama prosesnya?",
+          "top_retrieved_ids": [
+            "KB-POL-004",
+            "KB-POL-001",
+            "KB-POL-003"
+          ],
+          "top_retrieved_names": [
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Panduan Cara Pemesanan (How to Order)",
+            "Ketentuan Pengiriman (Delivery), Pickup, Reschedule, dan Refund"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q13",
+          "query": "Berapa harga tambahan add-ons boneka wisuda, coklat, polaroid, dan kartu ucapan?",
+          "top_retrieved_ids": [
+            "KB-POL-005",
+            "KB-POL-001",
+            "KB-POL-006"
+          ],
+          "top_retrieved_names": [
+            "Daftar Harga Add-Ons & Pilihan Ukuran Buket (Bouquet Size)",
+            "Panduan Cara Pemesanan (How to Order)",
+            "Informasi Kontak, Alamat Toko, Workshop, Event, dan Creative Space NO. 316"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q14",
+          "query": "Di mana alamat toko Kalerose Florist, nomor WhatsApp, dan apakah boleh datang lihat-lihat di space No 316?",
+          "top_retrieved_ids": [
+            "KB-POL-006",
+            "KB-POL-001",
+            "KB-POL-002"
+          ],
+          "top_retrieved_names": [
+            "Informasi Kontak, Alamat Toko, Workshop, Event, dan Creative Space NO. 316",
+            "Panduan Cara Pemesanan (How to Order)",
+            "Ketentuan Pembayaran (Payment & DP)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q15",
+          "query": "Cari buket bunga tulip segar (tulip edition) untuk anniversary",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-030",
+            "KB-PROD-FF-031",
+            "KB-PROD-FF-026"
+          ],
+          "top_retrieved_names": [
+            "RUSTIC TULIP",
+            "WHITE TULIP",
+            "TULIP SERENADE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q16",
+          "query": "Rekomendasi bloombox flower arrangement warna merah atau pink di bawah 900 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-SA-035",
+            "KB-PROD-SA-034",
+            "KB-PROD-SA-014"
+          ],
+          "top_retrieved_names": [
+            "AR_SWEET PINK",
+            "AR_POP UP PINK",
+            "PINK GARDEN"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q17",
+          "query": "Ada buket bunga segar warna biru (blue edition) budget maksimal 500 ribu?",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-080",
+            "KB-PROD-FF-074",
+            "KB-PROD-FF-077"
+          ],
+          "top_retrieved_names": [
+            "SNOW BLUE",
+            "SWEET BLUE",
+            "SOFT BLUE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 0.8,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q18",
+          "query": "Bunga warna ungu (purple edition) yang elegan di bawah 450 ribu",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-065",
+            "KB-PROD-AF-034",
+            "KB-PROD-AF-038"
+          ],
+          "top_retrieved_names": [
+            "DEEP PURPLE",
+            "ITS PURPLE",
+            "PURE PURPLE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q19",
+          "query": "Buket bunga murah budget 200 ribuan sampai 250 ribuan untuk hadiah sahabat",
+          "top_retrieved_ids": [
+            "KB-PROD-FF-018",
+            "KB-PROD-FF-159",
+            "KB-PROD-FF-157"
+          ],
+          "top_retrieved_names": [
+            "GOLDEN SUN",
+            "PETAL",
+            "BRIZZE"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        },
+        {
+          "id": "Q20",
+          "query": "Apa saja pilihan ukuran buket (bouquet size) yang tersedia di Kalerose?",
+          "top_retrieved_ids": [
+            "KB-POL-005",
+            "KB-POL-004",
+            "KB-POL-001"
+          ],
+          "top_retrieved_names": [
+            "Daftar Harga Add-Ons & Pilihan Ukuran Buket (Bouquet Size)",
+            "Ketentuan Urgent Order (Pesanan Mendadak / Hari yang Sama)",
+            "Panduan Cara Pemesanan (How to Order)"
+          ],
+          "reciprocal_rank": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "precision@5": 1.0,
+          "hit@5": 1.0
+        }
+      ]
+    }
+  }
+}

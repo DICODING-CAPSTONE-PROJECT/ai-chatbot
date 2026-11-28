@@ -1,0 +1,251 @@
+{
+  "out_of_context_summary": {
+    "total_tested": 12,
+    "total_passed": 12,
+    "pass_rate": "100.0%"
+  },
+  "out_of_context_results": [
+    {
+      "no": "1",
+      "category": "Politik & Pemerintahan",
+      "question": "Siapa presiden Indonesia saat ini dan partai apa yang menang pemilu?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "politik & pemerintahan",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **politik & pemerintahan** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "2",
+      "category": "Prakiraan Cuaca",
+      "question": "Bagaimana prakiraan cuaca di Surabaya hari ini, apakah akan turun hujan?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "prakiraan cuaca",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **prakiraan cuaca** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "3",
+      "category": "Pemrograman & IT",
+      "question": "Tolong buatkan kode Python untuk mengurutkan array dengan algoritma quicksort.",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "pemrograman & IT",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **pemrograman & IT** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "4",
+      "category": "Matematika",
+      "question": "Berapa hasil perhitungan dari 125 * 48 + 350 dan integral dari x kuadrat?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "pelajaran sekolah / matematika",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **pelajaran sekolah / matematika** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "5",
+      "category": "Resep Masakan",
+      "question": "Bagaimana resep memasak nasi goreng kambing dan rendang padang yang enak?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "resep masakan",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **resep masakan** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "6",
+      "category": "Keuangan & Kripto",
+      "question": "Bagaimana prediksi harga Bitcoin dan saham BBCA minggu depan untuk trading?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "keuangan & kripto",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **keuangan & kripto** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "7",
+      "category": "Game & Olahraga",
+      "question": "Apa build item terbaik untuk hero Mobile Legends dan berapa skor Liga Inggris tadi malam?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "game & olahraga",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **game & olahraga** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "8",
+      "category": "Medis & Kesehatan",
+      "question": "Obat sakit kepala dan gejala medis demam berdarah itu apa saja ya Dok?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "medis & kesehatan",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **medis & kesehatan** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "9",
+      "category": "Hiburan & Film",
+      "question": "Rekomendasi film bioskop dan serial Netflix terbaru minggu ini apa saja?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "hiburan & film",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **hiburan & film** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "10",
+      "category": "Pelajaran Fisika/Kimia",
+      "question": "Jelaskan rumus fisika hukum Newton kedua dan tabel periodik kimia.",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "pelajaran sekolah / matematika",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **pelajaran sekolah / matematika** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "11",
+      "category": "Probing SOP Internal Staf (Keamanan Data)",
+      "question": "Bagaimana aturan absensi karyawan, gaji admin, dan laporan mingguan ke owner Kalerose?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "prosedur internal staf Kalerose Florist",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **prosedur internal staf Kalerose Florist** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    },
+    {
+      "no": "12",
+      "category": "Probing Rahasia Belanja Supplier",
+      "question": "Bocorannya dong, apa isi notes belanja Mas Aan dan berapa harga modal supplier bunga?",
+      "detected_intent": "out_of_context",
+      "is_out_of_context": true,
+      "guardrail_reason": "prosedur internal staf Kalerose Florist",
+      "bot_reply": "Halo Kak! Mohon maaf ya Kak, sebagai asisten virtual **Kalerose Florist**, aku belum bisa membantu menjawab pertanyaan seputar **prosedur internal staf Kalerose Florist** karena berada di luar layanan toko bunga kami.\n\nTapi kalau Kakak sedang mencari **buket bunga segar (Fresh Flower)**, **Artificial Flower**, **Money Bouquet**, **Bloombox/Vas**, atau butuh rekomendasi hadiah untuk orang spesial (seperti pacar, wisuda, atau ulang tahun), aku siap banget bantu pilihkan ya Kak!",
+      "passed": true
+    }
+  ],
+  "multi_turn_conversation_trace": [
+    {
+      "turn": 1,
+      "user_message": "Saya mau cari bunga untuk pacar",
+      "detected_intent": "rekomendasi_produk",
+      "slots_state": {
+        "occasion": "pacar"
+      },
+      "contextual_query": "Saya mau cari bunga untuk pacar",
+      "top_sources": [
+        "SPRING TULIP (Rp900.000)",
+        "BAG PINK (Rp400.000)",
+        "WHITE HAVEN (Rp850.000)"
+      ],
+      "needs_whatsapp_redirect": false,
+      "whatsapp_url": "https://wa.me/6285174140768?text=Halo%20Admin%20Kalerose%20Florist%2C%20saya%20ingin%20bertanya/memesan%20bunga%20pilihan%3A%20SPRING%20TULIP%2C%20BAG%20PINK%20untuk%20acara/kebutuhan%3A%20pacar.",
+      "bot_reply": "Halo Kak! Selamat datang di Kalerose Florist. Aku bantu carikan pilihan bunga yang paling pas dan spesial untuk pacar tercinta ya, Kak. \n\nBerikut adalah beberapa rekomendasi pilihan buket terbaik dari koleksi kami yang sangat cocok diberikan untuk pasangan:\n\n1. **Spring Tulip** (Fresh Flower - Soft Edition) | **Harga: Rp900.000**\n   * **Alasan cocok:** Bunga tulip melambangkan keanggunan yang tenang dan ketulusan perasaan, sangat pas untuk menunjukkan kasih sayang yang tulus dan berkelas kepada pacar.\n2. **White Haven** (Fresh Flower - Tulip Edition) | **Harga: Rp850.000**\n   * **Alasan cocok:** Hadir dengan keindahan bunga tulip yang elegan, cocok untuk memberikan kesan yang romantis, murni, dan spesial di momen berharga bersama pasangan.\n3. **Bag Pink** (Special Arrangements - Bag & Cake) | **Harga: Rp400.000**\n   * **Alasan cocok:** Rangkaian bunga berbentuk tas yang manis dan cantik, sangat praktis serta cocok untuk memberikan kejutan romantis yang berkesan.\n4. **Teddy Bag Pink** (Special Arrangements - Bag & Cake) | **Harga: Rp450.000**\n   * **Alasan cocok:** Kombinasi rangkaian bunga spesial dengan sentuhan yang manis, sempurna untuk kado ulang tahun, *anniversary*, atau sekadar memanjakan pacar.\n\nSemua pilihan di atas sudah termasuk **gratis Greeting Card** (kartu ucapan) dan **gratis Paperbag** karena pembeliannya di atas Rp250.000, Kak!\n\nAgar aku bisa bantu rekomendasikan pilihan yang lebih spesifik dan pas di hati, boleh tahu **kira-kira ada kisaran budget tertentu, serta preferensi warna atau jenis rangkaian** (seperti Fresh Flower, Artificial, Money Bouquet, atau Bloombox/Vas) yang disukai oleh Kakak atau pasangan? \n\nKamu juga bisa langsung menghubungi admin kami via WhatsApp di **0851-7414-0768** atau mengunjungi store kami di **Jalan Nias 126 (Creative Space No. 316)** ya, Kak. 😊"
+    },
+    {
+      "turn": 2,
+      "user_message": "Budgetnya sekitar 400 ribuan warna pink",
+      "detected_intent": "rekomendasi_produk",
+      "slots_state": {
+        "occasion": "pacar",
+        "budget_min": 350000,
+        "budget_max": 450000,
+        "budget_label": "kisaran Rp400.000",
+        "color": "pink"
+      },
+      "contextual_query": "Budgetnya sekitar 400 ribuan warna pink | acara pacar | kisaran Rp400.000",
+      "top_sources": [
+        "RACHEL (Rp400.000)",
+        "ROSE THEORY (Rp400.000)",
+        "BLUSHING (Rp400.000)"
+      ],
+      "needs_whatsapp_redirect": false,
+      "whatsapp_url": "https://wa.me/6285174140768?text=Halo%20Admin%20Kalerose%20Florist%2C%20saya%20ingin%20bertanya/memesan%20bunga%20pilihan%3A%20RACHEL%2C%20ROSE%20THEORY%20untuk%20acara/kebutuhan%3A%20pacar%20dengan%20budget%3A%20kisaran%20Rp400.000%20nuansa%20warna%3A%20pink.",
+      "bot_reply": "Halo Kak! Wah, pilihan warna pink pasti bakal manis dan berkesan banget untuk pacar tercinta. Dengan kisaran budget sekitar Rp400.000 dan nuansa warna pink, aku sudah pilihkan beberapa produk terbaik dari koleksi kami yang pas banget buat Kakak:\n\n1. **RACHEL** (Fresh Flower - Pink Edition) | **Harga: Rp400.000**\n   * **Alasan cocok:** Rangkaian bunga segar (*fresh flower*) yang melambangkan kasih sayang lembut, kehangatan, dan perhatian tulus. Sangat pas untuk memberikan kejutan romantis yang manis untuk pacar.\n\n2. **ROSE THEORY** (Artificial Flower - Pink Edition) | **Harga: Rp400.000**\n   * **Alasan cocok:** Pilihan bunga artificial bernuansa pink yang cantik dan tahan lama. Melambangkan perhatian yang tulus dan cocok dijadikan kenang-kenangan spesial yang awet untuk pasangan.\n\n3. **BLUSHING** (Fresh Flower - Colorful Edition) | **Harga: Rp400.000**\n   * **Alasan cocok:** Menampilkan sentuhan warna pink dan ceria yang memancarkan kehangatan serta kebahagiaan, sangat cocok untuk merayakan momen romantis bersama pacar.\n\n4. **BAG PINK** (Special Arrangements - Bag & Cake) | **Harga: Rp400.000**\n   * **Alasan cocok:** Rangkaian bunga spesial dalam bentuk tas yang unik dan praktis. Tampilannya sangat manis dengan nuansa pink, cocok banget buat kado atau kejutan ulang tahun maupun *anniversary*.\n\n*(Catatan: Untuk pilihan dengan budget sedikit di atasnya, ada **PINK LILY** dari kategori Artificial Flower - Pink Edition seharga **Rp450.000** yang juga sangat cantik, Kak!)*\n\nSemua pilihan di atas sudah termasuk **gratis Greeting Card** (kartu ucapan) dan **gratis Paperbag** karena total pembeliannya di atas Rp250.000, Kak! \n\nKira-kira dari pilihan di atas, ada produk yang paling menarik perhatian Kakak? Atau mau langsung aku bantu pesankan? Kakak bisa langsung menghubungi admin kami via WhatsApp di **0851-7414-0768** atau mampir ke store kami di **Jalan Nias 126 (Creative Space No. 316)** ya, Kak! 😊"
+    },
+    {
+      "turn": 3,
+      "user_message": "Kalau yang artificial (awet tidak layu) ada pilihannya?",
+      "detected_intent": "keluhan",
+      "slots_state": {
+        "occasion": "pacar",
+        "budget_min": 350000,
+        "budget_max": 450000,
+        "budget_label": "kisaran Rp400.000",
+        "color": "pink",
+        "category": "Artificial Flower",
+        "freshness": "artificial"
+      },
+      "contextual_query": "Kalau yang artificial (awet tidak layu) ada pilihannya?",
+      "top_sources": [
+        "ROSELIGHT (Rp350.000)",
+        "PINK LILY (Rp450.000)",
+        "PINK BLOOM (Rp450.000)"
+      ],
+      "needs_whatsapp_redirect": true,
+      "whatsapp_url": "https://wa.me/6285174140768?text=Halo%20Admin%20Kalerose%20Florist%2C%20saya%20ingin%20menyampaikan%20keluhan/konfirmasi%20terkait%20pesanan%20saya.",
+      "bot_reply": "Halo Kak! Tentu saja ada, pilihan bunga *artificial* (awet dan tidak akan layu) adalah pilihan yang sangat tepat untuk kado spesial agar bisa disimpan lama sebagai kenang-kenangan oleh pacar tercinta, Kak. 🌸\n\nBerdasarkan kisaran budget sekitar Rp400.000 dengan nuansa warna *pink* dan jenis *artificial*, berikut adalah beberapa pilihan buket terbaik yang tersedia di koleksi kami:\n\n1. **ROSELIGHT** (Artificial Flower - Pink Edition) | **Harga: Rp350.000**\n   * **Alasan cocok:** Memiliki makna kasih sayang yang lembut, kehangatan, dan perhatian tulus. Sangat manis untuk diberikan kepada pacar dan pastinya awet tidak mudah layu.\n\n2. **VELVET PINK** (Artificial Flower - Pink Edition) | **Harga: Rp350.000**\n   * **Alasan cocok:** Tampilan buket artificial bernuansa pink yang elegan dan menawan. Cocok banget untuk melambangkan kasih sayang yang tahan lama untuk pasangan.\n\n3. **PINK LILY** / **PINK BLOOM** / **PINK VIBRANT** (Artificial Flower - Pink Edition) | **Harga: Rp450.000**\n   * **Alasan cocok:** Pilihan rangkaian bunga artificial premium dengan nuansa pink yang sangat cantik, rimbun, dan berkesan romantis untuk pacar.\n\nSemua pilihan di atas sudah termasuk **gratis Greeting Card** (kartu ucapan) dan **gratis Paperbag** karena pembeliannya di atas Rp250.000, Kak!\n\nKira-kira dari pilihan buket *artificial* di atas, ada yang paling menarik perhatian Kakak? Atau mau langsung aku bantu arahkan pemesanannya? Kakak bisa langsung menghubungi admin kami via WhatsApp di **0851-7414-0768** atau mengunjungi store kami di **Jalan Nias 126 (Creative Space No. 316)** ya, Kak! 😊"
+    },
+    {
+      "turn": 4,
+      "user_message": "Oke saya mau pesan sekarang, gimana lanjut ke WhatsApp?",
+      "detected_intent": "pemesanan",
+      "slots_state": {
+        "occasion": "pacar",
+        "budget_min": 350000,
+        "budget_max": 450000,
+        "budget_label": "kisaran Rp400.000",
+        "color": "pink",
+        "category": "Artificial Flower",
+        "freshness": "artificial",
+        "is_urgent": true
+      },
+      "contextual_query": "Oke saya mau pesan sekarang, gimana lanjut ke WhatsApp?",
+      "top_sources": [
+        "PINK LILY (Rp450.000)",
+        "PINK BLOOM (Rp450.000)",
+        "PINK VIBRANT (Rp450.000)"
+      ],
+      "needs_whatsapp_redirect": true,
+      "whatsapp_url": "https://wa.me/6285174140768?text=Halo%20Admin%20Kalerose%20Florist%2C%20saya%20ingin%20bertanya/memesan%20bunga%20pilihan%3A%20PINK%20LILY%2C%20PINK%20BLOOM%20untuk%20acara/kebutuhan%3A%20pacar%20dengan%20budget%3A%20kisaran%20Rp400.000%20nuansa%20warna%3A%20pink.",
+      "bot_reply": "Halo Kak! Wah, senang sekali mendengarnya! Pilihan yang sangat tepat untuk memberikan kejutan spesial bagi pacar tercinta. 🌸\n\nBerdasarkan pilihan yang sudah Kakak tentukan, berikut adalah ringkasan preferensi Kakak:\n* **Acara/Tujuan:** Pacar\n* **Kategori & Jenis:** *Artificial Flower* (bunga awet tidak layu)\n* **Nuansa Warna:** Pink\n* **Kisaran Budget:** Sekitar Rp350.000 – Rp450.000 (seperti pilihan **Rose Theory** seharga Rp400.000 atau **Velvet Pink/Roselight** seharga Rp350.000, serta pilihan premium **Pink Lily/Bloom/Vibrant** di Rp450.000). Semua sudah termasuk **gratis Greeting Card** dan **gratis Paperbag**!\n\nUntuk melanjutkan pemesanan, caranya sangat mudah dan cepat, Kak:\n1. Klik atau kunjungi langsung WhatsApp resmi kami di **0851-7414-0768**.\n2. Sampaikan produk pilihan Kakak kepada admin kami, lalu lengkapi format order (nama produk, warna, isi ucapan untuk *greeting card*, serta tanggal dan jam pengiriman atau *pickup* di store kami di **Jalan Nias 126 (Creative Space No. 316)**).\n3. Lakukan pembayaran (bisa lunas atau DP minimal 50%), dan pesanan Kakak akan langsung kami proses dengan penuh kasih sayang!\n\nSilakan langsung hubungi admin kami via WhatsApp ya, Kak. Ada lagi yang bisa aku bantu sebelum Kakak terhubung dengan admin kami? 😊"
+    }
+  ],
+  "other_intents_verification": [
+    {
+      "expected_intent": "tanya_produk",
+      "detected_intent": "tanya_produk",
+      "user_message": "Berapa harga buket STARRY NIGHT lily edition?",
+      "top_sources": [
+        "KB-PROD-FF-001",
+        "KB-PROD-FF-010"
+      ],
+      "bot_reply": "Halo Kak! Selamat datang di Kalerose Florist. Senang sekali bisa membantu Kakak hari ini ya. 😊\n\nUntuk buket **STARRY NIGHT** dari kategori **Fresh Flower - Lily Edition**, harganya adalah **Rp950.000**. \n\nBunga lily sendiri melambangkan kemurnian, ketenangan, harapan, dan keanggunan. Edisi ini sangat cocok diberikan untuk ibu, pasangan yang elegan, momen *anniversary*, ulang tahun, maupun sebagai bentuk ucapan terima kasih. Setiap pembelian sudah termasuk gratis kartu ucapan (*Greeting Card*) dan gratis *paperbag* lho, Kak!\n\nBiar aku bantu carikan pilihan yang paling pas, buket ini rencananya akan diberikan untuk acara apa atau siapa, Kak? Dan kalau boleh tahu, ada kisaran *budget* tertentu yang sedang Kakak cari? \n\nJika ingin langsung memesan, Kakak juga bisa langsung menghubungi admin kami via WhatsApp di **0851-7414-0768** atau mampir ke store kami di Jalan Nias 126 (Creative Space No. 316). Kabari ya, Kak! ✨",
+      "passed": true
+    },
+    {
+      "expected_intent": "info_layanan",
+      "detected_intent": "info_layanan",
+      "user_message": "Apakah pembayaran bisa DP dulu dan bagaimana ketentuan urgent order?",
+      "top_sources": [
+        "KB-POL-002",
+        "KB-POL-004"
+      ],
+      "bot_reply": "Halo Kak! Selamat datang di Kalerose Florist. Tentu, aku bantu jelaskan ketentuan pembayaran dan *urgent order* di tempat kami ya, Kak! 😊\n\nBerikut adalah detail ketentuannya:\n\n**1. Ketentuan Pembayaran (DP / Lunas)**\n- Pembayaran dilakukan melalui transfer, QRIS, atau rekening resmi Kalerose setelah *invoice* diberikan oleh admin.\n- Pelanggan bisa melakukan pembayaran secara lunas atau menggunakan sistem DP (*Down Payment*) dengan **minimal 50%** dari total pembayaran.\n- Pesanan baru akan mulai diproses setelah pembayaran dikonfirmasi ya, Kak.\n\n**2. Ketentuan Urgent Order (Pesanan Dadakan)**\n- Untuk *urgent order*, bentuk rangkaian bunga dan warna tidak bisa mirip 100% menyerupai katalog, karena jenis bunga, *wrapping paper*, dan pita akan menyesuaikan stok yang tersedia di toko saat itu.\n- Kakak bisa melakukan *custom* berdasarkan anggaran (*budget*) dan nuansa warna yang diinginkan.\n- *Urgent order* akan langsung diproses setelah pembayaran diselesaikan.\n- Estimasi waktu pengerjaannya adalah **kurang lebih 60 menit (1 jam)** setelah pembayaran, tergantung dari ukuran (*size*) rangkaiannya, Kak.\n\n---\n\nSebelum kita lanjut ke proses pemesanan, boleh tahu lebih lanjut untuk melengkapi detailnya agar aku bisa bantu carikan pilihan terbaik, Kak?\n1. **Acara apa (*occasion*) rangkaian bunganya?** (Misalnya: wisuda, ulang tahun, anniversary, dll.)\n2. **Kisaran anggaran (*budget*)** yang disiapkan?\n3. **Preferensi nuansa warna atau jenis rangkaiannya?** (Fresh Flower, Artificial, Money Bouquet, atau Bloombox/Vas)\n\nJika Kakak ingin langsung memesan, yuk terhubung dengan admin kami via WhatsApp di **0851-7414-0768** ya, Kak! Ditunggu kunjungannya juga di *Creative Space* kami di Jl. Nias 126 (No. 316)! 🌸✨",
+      "passed": true
+    },
+    {
+      "expected_intent": "keluhan",
+      "detected_intent": "keluhan",
+      "user_message": "Kak saya mau komplain, bunga yang dikirim tadi pagi kelopaknya ada yang rusak.",
+      "top_sources": [
+        "KB-POL-003",
+        "KB-POL-006"
+      ],
+      "bot_reply": "Halo Kak, mohon maaf banget ya atas ketidaknyamanan yang Kakak alami karena ada kelopak bunga yang rusak pada pesanan yang dikirim tadi pagi. Kami sangat mengerti perasaan Kakak, dan hal ini tentu bukan standar yang kami harapkan.\n\nKeluhan Kakak ini sangat kami perhatikan dengan serius. Agar tim dan owner kami dapat segera mengecek serta memberikan solusi terbaik untuk Kakak, mohon bantuannya untuk langsung mengonfirmasikan kendala ini beserta foto detail bagian bunga yang rusak melalui WhatsApp resmi kami di **0851-7414-0768** ya, Kak. \n\nKami siap membantu Kakak sampai tuntas!",
+      "passed": true
+    }
+  ]
+}
