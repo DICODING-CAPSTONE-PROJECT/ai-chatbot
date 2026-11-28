@@ -14,12 +14,41 @@ Fase 3: Modul Intent Classifier Adapter, Slot Extractor, dan Guardrail Out-of-Co
 import os
 import pickle
 import re
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+
+# Mapping label model eksternal rekan tim (Nur Rahman Fauzan) -> label internal chatbot RAG
+EXTERNAL_LABEL_MAP: Dict[str, str] = {
+    "tanya_produk": "tanya_produk",
+    "custom_order": "rekomendasi_produk",
+    "tanya_layanan": "info_layanan",
+    "pemesanan": "pemesanan",
+    "keluhan": "keluhan",
+    "di_luar_konteks": "out_of_context",
+    "lainnya": "sapaan",
+}
+
+KAMUS_SINGKATAN_INTENT: Dict[str, str] = {
+    "yg": "yang", "utk": "untuk", "dgn": "dengan", "brp": "berapa",
+    "udh": "sudah", "blm": "belum", "gak": "tidak", "ga": "tidak", "bgt": "banget",
+    "bnga": "bunga", "gmn": "gimana", "knp": "kenapa", "msh": "masih", "mksh": "makasih",
+    "skrg": "sekarang", "kalo": "kalau", "kakk": "kakak", "rsep": "resep", "aja": "saja",
+}
+
+
+def normalize_for_external_intent(text: str) -> str:
+    """Preprocessing identik dengan notebook 01_intent_training.ipynb sebelum prediksi model joblib."""
+    t = text.lower().strip()
+    t = re.sub(r"[^a-z0-9\s]", " ", t)
+    t = re.sub(r"(.)\1{2,}", r"\1", t)
+    words = [KAMUS_SINGKATAN_INTENT.get(w, w) for w in t.split()]
+    return " ".join(words)
 
 # Daftar kata kunci Out-of-Context & Probing SOP Internal
 OUT_OF_CONTEXT_PATTERNS: List[Tuple[str, str]] = [
@@ -119,14 +148,24 @@ class IntentClassifierAdapter:
     """
 
     def __init__(self, external_model_path: Optional[str] = None) -> None:
+        from app.config import INTENT_MODEL_PATH
+
         self.external_model = None
-        ext_path = external_model_path or os.getenv("INTENT_MODEL_PATH", "").strip()
+        self.external_model_name: Optional[str] = None
+        ext_path = external_model_path or INTENT_MODEL_PATH
         if ext_path and Path(ext_path).exists():
             try:
-                with open(ext_path, "rb") as f:
-                    self.external_model = pickle.load(f)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    if str(ext_path).lower().endswith(".joblib"):
+                        self.external_model = joblib.load(ext_path)
+                    else:
+                        with open(ext_path, "rb") as f:
+                            self.external_model = pickle.load(f)
+                self.external_model_name = Path(ext_path).name
             except Exception:
                 self.external_model = None
+                self.external_model_name = None
 
         texts = [t for t, _ in INTENT_TRAINING_DATA]
         labels = [l for _, l in INTENT_TRAINING_DATA]
@@ -197,11 +236,32 @@ class IntentClassifierAdapter:
             if re.search(r"\b(berapa harga|harganya berapa|daftar harga|pricelist|ada produk|detail produk|katalog)\b", msg_clean):
                 return ("tanya_produk", 0.90, None)
 
-        # 9. Gunakan External Model dari teman jika tersedia
+        # 9. Gunakan External Model dari rekan tim (Nur Rahman Fauzan) jika tersedia
         if self.external_model is not None:
             try:
-                pred = self.external_model.predict([message])[0]
-                return (str(pred), 0.85, None)
+                ext_input = normalize_for_external_intent(message)
+                if hasattr(self.external_model, "predict_proba") and hasattr(self.external_model, "classes_"):
+                    ext_probs = self.external_model.predict_proba([ext_input])[0]
+                    ext_classes = list(self.external_model.classes_)
+                    ext_idx = int(ext_probs.argmax())
+                    raw_label = str(ext_classes[ext_idx])
+                    ext_conf = float(ext_probs[ext_idx])
+                else:
+                    raw_label = str(self.external_model.predict([ext_input])[0])
+                    ext_conf = 0.85
+
+                mapped_label = EXTERNAL_LABEL_MAP.get(raw_label, raw_label)
+                # Cegah false out_of_context jika pesan mengandung kata kunci florist dengan confidence rendah
+                if mapped_label == "out_of_context":
+                    if has_domain_kw and ext_conf < 0.70:
+                        mapped_label = "tanya_produk"
+                    else:
+                        return ("out_of_context", round(ext_conf, 4), "topik di luar produk dan layanan Kalerose Florist")
+
+                if not has_domain_kw and not new_slots and mapped_label != "sapaan" and ext_conf < 0.45:
+                    return ("out_of_context", 0.80, "topik di luar produk dan layanan Kalerose Florist")
+
+                return (mapped_label, round(ext_conf, 4), None)
             except Exception:
                 pass
 

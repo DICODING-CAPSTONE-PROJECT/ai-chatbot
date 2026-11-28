@@ -13,9 +13,14 @@ except ImportError:
     pass
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATASET_DIR = BASE_DIR / "dataset"
+DATASET_DIR = BASE_DIR / "dataset_dipakai"
 KB_CLEAN_PATH = DATASET_DIR / "kalerose_kb_clean.jsonl"
 CHROMA_PERSIST_DIR = BASE_DIR / "chroma_db"
+DEFAULT_INTENT_MODEL_PATH = BASE_DIR / "models" / "intent" / "intent_tfidf_logreg.joblib"
+INTENT_MODEL_PATH = (
+    os.getenv("INTENT_MODEL_PATH", "").strip()
+    or (str(DEFAULT_INTENT_MODEL_PATH) if DEFAULT_INTENT_MODEL_PATH.exists() else "")
+)
 
 # Gemini API Configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
