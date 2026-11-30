@@ -39,11 +39,15 @@ Proses pengolahan data mentah menjadi *knowledge base* dilakukan lewat script `s
 2. **Pembersihan Karakter Hasil Ekstraksi PDF**
    Menghapus karakter tak terlihat `\u200b` (*zero-width space*) yang menempel pada hasil ekstraksi teks PDF serta merapikan pemotongan kalimat yang sebelumnya terputus di tengah kata.
 
-3. **Penanganan Harga Kosong / Anomali pada Katalog**
-   Ada 3 item di katalog asli yang harganya tertulis `0` atau `-` (`BEAUTY PEACH`, `TRUE PINK`, dan `ROYAL BASKET`). Pada tahap preprocessing, ketiganya diberi nilai `price_idr = 0` dengan label tampilan `"Hubungi Admin (Harga Konfirmasi)"` agar chatbot tidak menampilkan harga Rp0 kepada pelanggan.
+3. **Penanganan Produk dengan Harga Menyesuaikan & Penggabungan Varian**
+   Ada 4 produk di katalog yang tidak mencantumkan harga tetap atau memerlukan konfirmasi khusus (`TRUE PINK`, `BEAUTY PEACH`, `ROYAL BASKET`, dan `BAG WITH CAKE`):
+   - **`TRUE PINK` & `BEAUTY PEACH`**: Harga menyesuaikan karena aksesoris/printilan tambahan berasal dari pelanggan, sedangkan toko hanya menyediakan bunga dan jasa rangkaiannya (*arrangement*).
+   - **`ROYAL BASKET`**: Produk bersifat *occasional* (khusus acara tertentu) yang dipesan secara *by request* (umumnya untuk pemesanan lebih dari 5 rangkaian).
+   - **`BAG WITH CAKE`**: Dua entri di katalog asli digabungkan menjadi satu produk karena merupakan item yang sama (hanya berbeda warna tas dan jenis *cake*).
+   Keempat produk ini diberi nilai `price_idr = 0` dengan label `"Hubungi Admin"` agar chatbot tidak menyebutkan angka nominal dan langsung mengarahkan pelanggan ke WhatsApp admin.
 
 4. **Pemberian Metadata & Sinkronisasi ID Produk**
-   Hasil akhir preprocessing disimpan berisi **381 dokumen** (`349` produk individual, `26` ringkasan edisi bunga, `5` kebijakan layanan, dan `1` daftar harga *add-ons* beserta ukuran buket). Seluruh produk reguler dipadankan dengan tabel master lokal di `dataset_dipakai/catalog_handover/` sehingga setiap dokumen memiliki `product_id` kanonik, referensi `image_file`, dan `rag_status`, di samping metadata:
+   Hasil akhir preprocessing disimpan berisi **380 dokumen** (`348` produk individual, `26` ringkasan edisi bunga, `5` kebijakan layanan, dan `1` daftar harga *add-ons* beserta ukuran buket). Seluruh produk reguler dipadankan dengan tabel master lokal di `dataset_dipakai/catalog_handover/` sehingga setiap dokumen memiliki `product_id` kanonik, referensi `image_file`, dan `rag_status`, di samping metadata:
    - `doc_type`, `category`, `sub_category`, `product_name`, `product_id`, `image_file`, `rag_status`
    - `price_idr`, `price_display`, `price_tier`
    - `color_theme`, `occasions` (acara/penerima), `flower_freshness` (`fresh`, `artificial`, `money`)
