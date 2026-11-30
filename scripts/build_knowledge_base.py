@@ -25,6 +25,38 @@ OUTPUT_REPORT_PATH = DATASET_DIR / "kb_preprocessing_report.json"
 MANUAL_INTERNAL_ONLY_OVERRIDES = {"RAG-0032", "RAG-0035", "RAG-0036", "RAG-0041"}
 SYSTEM_PROMPT_ONLY_CHUNKS = {"RAG-0027", "RAG-0028", "RAG-0042"}
 
+# Produk spesial yang harganya tidak disebut dalam angka nominal dan langsung diarahkan ke Admin WhatsApp
+SPECIAL_CONFIRM_PRODUCTS: Dict[str, Dict[str, str]] = {
+    "TRUE PINK": {
+        "price_display": "Hubungi Admin (Harga Menyesuaikan)",
+        "reason": (
+            "Harga menyesuaikan (konfirmasi langsung ke Admin WhatsApp) karena aksesoris/printilan tambahan berasal dari customer, "
+            "sedangkan Kalerose Florist hanya menyediakan bunga dan jasa rangkaiannya (arrangement)."
+        ),
+    },
+    "BEAUTY PEACH": {
+        "price_display": "Hubungi Admin (Harga Menyesuaikan)",
+        "reason": (
+            "Harga menyesuaikan (konfirmasi langsung ke Admin WhatsApp) karena aksesoris/printilan tambahan berasal dari customer, "
+            "sedangkan Kalerose Florist hanya menyediakan bunga dan jasa rangkaiannya (arrangement)."
+        ),
+    },
+    "ROYAL BASKET": {
+        "price_display": "Hubungi Admin (By Request / Occasional)",
+        "reason": (
+            "Produk ini bersifat occasional (khusus acara tertentu) dan dipesan secara by request "
+            "(umumnya untuk pemesanan lebih dari 5 rangkaian). Silakan hubungi Admin WhatsApp untuk konsultasi dan penyesuaian harga."
+        ),
+    },
+    "BAG WITH CAKE": {
+        "price_display": "Hubungi Admin (Harga Menyesuaikan Varian Tas & Cake)",
+        "reason": (
+            "Varian Bag With Cake di katalog merupakan satu produk yang sama dengan pilihan warna tas dan jenis kue (cake) yang berbeda. "
+            "Silakan hubungi Admin WhatsApp untuk konfirmasi pilihan warna tas, jenis cake, dan penyesuaian harganya."
+        ),
+    },
+}
+
 
 def clean_text(text: str) -> str:
     """Hapus zero-width space (\u200b), BOM (\ufeff), dan rapikan spasi."""
@@ -419,9 +451,22 @@ def parse_edition_catalogue(
                 m = re.match(r"^(.+?)\s+([0-9][0-9\.]*|0|-|Contact Us)$", sline, re.IGNORECASE)
                 if m:
                     pname = clean_text(m.group(1))
+                    pname_upper = pname.upper()
                     praw = clean_text(m.group(2))
                     digits = re.sub(r"[^0-9]", "", praw)
-                    if not digits or int(digits) == 0:
+                    special_cfg = SPECIAL_CONFIRM_PRODUCTS.get(pname_upper)
+
+                    if special_cfg:
+                        pidr = 0
+                        pdisp = special_cfg["price_display"]
+                        anomalies_log.append({
+                            "source_document": filepath.name,
+                            "edition": edition_name,
+                            "product_name": pname,
+                            "raw_price": praw,
+                            "action": f"Set price_idr=0 dan price_display='{pdisp}' ({special_cfg['reason']})",
+                        })
+                    elif not digits or int(digits) == 0:
                         pidr = 0
                         pdisp = "Hubungi Admin (Harga Konfirmasi)"
                         anomalies_log.append({
@@ -444,7 +489,10 @@ def parse_edition_catalogue(
                             "product_name": pname,
                             "price_display": pdisp,
                             "occurrence": seen_in_file[key],
+                            "action": "Digabungkan menjadi 1 produk (varian warna tas & jenis cake)" if pname_upper == "BAG WITH CAKE" else "Dicatat",
                         })
+                        if pname_upper == "BAG WITH CAKE":
+                            continue
 
                     products.append((pname, pidr, pdisp))
             else:
@@ -490,6 +538,22 @@ def parse_edition_catalogue(
         for pname, pidr, pdisp in products:
             prod_counter += 1
             pmeta = infer_metadata_from_edition(category, edition_name, pname)
+            special_cfg = SPECIAL_CONFIRM_PRODUCTS.get(pname.upper())
+            if special_cfg:
+                product_text = (
+                    f"Produk: {pname} | Kategori: {category} ({edition_name}) | Harga: {pdisp} | Jenis: {pmeta['flower_freshness']}.\n"
+                    f"Ketentuan Khusus & Harga: {special_cfg['reason']}\n"
+                    f"Makna & Kecocokan: {pmeta['character_indo']} "
+                    f"Direkomendasikan untuk: {pmeta['occasions']}. "
+                    "Tersedia gratis kartu ucapan (Greeting Card)."
+                )
+            else:
+                product_text = (
+                    f"Produk: {pname} | Kategori: {category} ({edition_name}) | Harga: {pdisp} | Jenis: {pmeta['flower_freshness']}.\n"
+                    f"Makna & Kecocokan: {pmeta['character_indo']} "
+                    f"Direkomendasikan untuk: {pmeta['occasions']}. "
+                    "Tersedia gratis kartu ucapan (Greeting Card) dan gratis paperbag untuk pembelian minimal Rp250.000."
+                )
             chunks.append({
                 "chunk_id": f"KB-PROD-{prefix}-{prod_counter:03d}",
                 "doc_type": "product",
@@ -503,12 +567,7 @@ def parse_edition_catalogue(
                 "occasions": pmeta["occasions"],
                 "flower_freshness": pmeta["flower_freshness"],
                 "source_document": filepath.name,
-                "text": (
-                    f"Produk: {pname} | Kategori: {category} ({edition_name}) | Harga: {pdisp} | Jenis: {pmeta['flower_freshness']}.\n"
-                    f"Makna & Kecocokan: {pmeta['character_indo']} "
-                    f"Direkomendasikan untuk: {pmeta['occasions']}. "
-                    "Tersedia gratis kartu ucapan (Greeting Card) dan gratis paperbag untuk pembelian minimal Rp250.000."
-                ),
+                "text": product_text,
             })
 
     return chunks
