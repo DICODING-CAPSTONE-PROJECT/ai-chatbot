@@ -1,23 +1,23 @@
 {
-  "knowledge_base_size": 381,
+  "knowledge_base_size": 380,
   "chromadb_persist_dir": "D:\\Users\\Natan\\7-coding\\event\\dicoding\\capstone_project\\chatbot\\chroma_db",
   "comparison_table": [
     {
       "mode": "baseline_word_unfiltered",
       "collection_name": "kalerose_kb_baseline",
       "num_queries": 20,
-      "avg_latency_ms_per_query": 8.21,
-      "MRR": 0.8167,
-      "Precision@3": 0.7083,
+      "avg_latency_ms_per_query": 11.56,
+      "MRR": 0.85,
+      "Precision@3": 0.725,
       "HitRate@3": 0.9,
-      "Precision@5": 0.71,
+      "Precision@5": 0.7,
       "HitRate@5": 0.9
     },
     {
       "mode": "hybrid_ngram_metadata",
       "collection_name": "kalerose_kb_hybrid",
       "num_queries": 20,
-      "avg_latency_ms_per_query": 28.72,
+      "avg_latency_ms_per_query": 17.64,
       "MRR": 1.0,
       "Precision@3": 0.9417,
       "HitRate@3": 1.0,
@@ -33,11 +33,11 @@
         "mode": "baseline_word_unfiltered",
         "collection_name": "kalerose_kb_baseline",
         "num_queries": 20,
-        "avg_latency_ms_per_query": 8.21,
-        "MRR": 0.8167,
-        "Precision@3": 0.7083,
+        "avg_latency_ms_per_query": 11.56,
+        "MRR": 0.85,
+        "Precision@3": 0.725,
         "HitRate@3": 0.9,
-        "Precision@5": 0.71,
+        "Precision@5": 0.7,
         "HitRate@5": 0.9
       },
       "per_query": [
@@ -46,13 +46,13 @@
           "query": "Saya mau cari bunga warna merah yang romantis untuk pacar budget maksimal 500 ribu",
           "top_retrieved_ids": [
             "KB-PROD-FF-025",
-            "KB-ED-FF-03",
-            "KB-PROD-FF-029"
+            "KB-PROD-FF-028",
+            "KB-ED-FF-03"
           ],
           "top_retrieved_names": [
             "RED TULIPS",
-            "Koleksi Fresh Flower - Tulip Edition",
-            "SUN TULIP"
+            "PINK TULIP",
+            "Koleksi Fresh Flower - Tulip Edition"
           ],
           "reciprocal_rank": 0.0,
           "precision@3": 0.0,
@@ -66,12 +66,12 @@
           "top_retrieved_ids": [
             "KB-PROD-FF-021",
             "KB-PROD-FF-022",
-            "KB-PROD-FF-019"
+            "KB-PROD-FF-024"
           ],
           "top_retrieved_names": [
             "SUNDAY PAPER",
             "SUN GARDEN",
-            "YELLOW HOUR"
+            "SUNNY DAY"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 0.3333,
@@ -104,15 +104,15 @@
           "top_retrieved_ids": [
             "KB-PROD-FF-132",
             "KB-PROD-AF-010",
-            "KB-PROD-AF-005"
+            "KB-PROD-AF-014"
           ],
           "top_retrieved_names": [
             "RED ROSES",
             "SWEET PINK",
-            "PINK VIBRANT"
+            "PRETTY PINK"
           ],
           "reciprocal_rank": 0.5,
-          "precision@3": 0.3333,
+          "precision@3": 0.6667,
           "hit@3": 1.0,
           "precision@5": 0.4,
           "hit@5": 1.0
@@ -142,12 +142,12 @@
           "top_retrieved_ids": [
             "KB-PROD-SA-046",
             "KB-PROD-SA-051",
-            "KB-PROD-SA-039"
+            "KB-PROD-SA-054"
           ],
           "top_retrieved_names": [
             "EARTHY VAS",
             "VIBRANT VAS",
-            "SINGLE ORCHID"
+            "MORNING VAS"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -159,9 +159,9 @@
           "id": "Q07",
           "query": "Rekomendasi standing flower untuk acara grand opening toko baru",
           "top_retrieved_ids": [
-            "KB-PROD-SA-076",
             "KB-PROD-SA-075",
-            "KB-PROD-SA-078"
+            "KB-PROD-SA-074",
+            "KB-PROD-SA-077"
           ],
           "top_retrieved_names": [
             "WHITE",
@@ -178,14 +178,14 @@
           "id": "Q08",
           "query": "Ada paket bunga plus kue (bag & cake) atau teddy bag untuk kejutan ulang tahun?",
           "top_retrieved_ids": [
-            "KB-PROD-SA-063",
-            "KB-PROD-SA-065",
-            "KB-PROD-SA-062"
+            "KB-PROD-SA-062",
+            "KB-PROD-SA-060",
+            "KB-PROD-SA-064"
           ],
           "top_retrieved_names": [
-            "BAG WITH CAKE",
-            "BAG WITH CAKE",
-            "TEDDY BAG_B"
+            "TEDDY BAG_B",
+            "TEDDY BAG FRESH",
+            "V. STRAWBERRY"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -274,13 +274,13 @@
           "query": "Berapa harga tambahan add-ons boneka wisuda, coklat, polaroid, dan kartu ucapan?",
           "top_retrieved_ids": [
             "KB-POL-005",
-            "KB-PROD-MB-01",
-            "KB-PROD-MB-02"
+            "KB-PROD-AF-058",
+            "KB-PROD-SA-019"
           ],
           "top_retrieved_names": [
             "Daftar Harga Add-Ons & Pilihan Ukuran Buket (Bouquet Size)",
-            "Money Bouquet (1 - 20 Lembar)",
-            "Money Bouquet (21 - 30 Lembar)"
+            "BEAUTY PEACH",
+            "TRUE PINK"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -312,13 +312,13 @@
           "query": "Cari buket bunga tulip segar (tulip edition) untuk anniversary",
           "top_retrieved_ids": [
             "KB-PROD-FF-030",
-            "KB-PROD-FF-031",
-            "KB-PROD-FF-026"
+            "KB-PROD-FF-026",
+            "KB-PROD-FF-031"
           ],
           "top_retrieved_names": [
             "RUSTIC TULIP",
-            "WHITE TULIP",
-            "TULIP SERENADE"
+            "TULIP SERENADE",
+            "WHITE TULIP"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -331,34 +331,34 @@
           "query": "Rekomendasi bloombox flower arrangement warna merah atau pink di bawah 900 ribu",
           "top_retrieved_ids": [
             "KB-PROD-SA-035",
-            "KB-PROD-SA-016",
-            "KB-PROD-SA-009"
+            "KB-PROD-SA-019",
+            "KB-PROD-SA-016"
           ],
           "top_retrieved_names": [
             "AR_SWEET PINK",
-            "DEEP PINK",
-            "PINK ROMANCE"
+            "TRUE PINK",
+            "DEEP PINK"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 0.6667,
           "hit@3": 1.0,
-          "precision@5": 0.8,
+          "precision@5": 0.6,
           "hit@5": 1.0
         },
         {
           "id": "Q17",
           "query": "Ada buket bunga segar warna biru (blue edition) budget maksimal 500 ribu?",
           "top_retrieved_ids": [
+            "KB-PROD-FF-080",
             "KB-PROD-FF-076",
-            "KB-PROD-FF-071",
-            "KB-PROD-FF-080"
+            "KB-PROD-FF-071"
           ],
           "top_retrieved_names": [
+            "SNOW BLUE",
             "BLUE MIST",
-            "BLUE POEM",
-            "SNOW BLUE"
+            "BLUE POEM"
           ],
-          "reciprocal_rank": 0.3333,
+          "reciprocal_rank": 1.0,
           "precision@3": 0.3333,
           "hit@3": 1.0,
           "precision@5": 0.2,
@@ -369,13 +369,13 @@
           "query": "Bunga warna ungu (purple edition) yang elegan di bawah 450 ribu",
           "top_retrieved_ids": [
             "KB-PROD-AF-039",
-            "KB-PROD-FF-065",
-            "KB-PROD-AF-034"
+            "KB-PROD-AF-036",
+            "KB-PROD-FF-065"
           ],
           "top_retrieved_names": [
             "HOLA PURPLE",
-            "DEEP PURPLE",
-            "ITS PURPLE"
+            "SNOW PURPLE",
+            "DEEP PURPLE"
           ],
           "reciprocal_rank": 0.5,
           "precision@3": 0.6667,
@@ -428,7 +428,7 @@
         "mode": "hybrid_ngram_metadata",
         "collection_name": "kalerose_kb_hybrid",
         "num_queries": 20,
-        "avg_latency_ms_per_query": 28.72,
+        "avg_latency_ms_per_query": 17.64,
         "MRR": 1.0,
         "Precision@3": 0.9417,
         "HitRate@3": 1.0,
@@ -441,13 +441,13 @@
           "query": "Saya mau cari bunga warna merah yang romantis untuk pacar budget maksimal 500 ribu",
           "top_retrieved_ids": [
             "KB-PROD-FF-139",
-            "KB-PROD-AF-042",
-            "KB-PROD-FF-131"
+            "KB-PROD-FF-131",
+            "KB-PROD-AF-042"
           ],
           "top_retrieved_names": [
             "ROCEA",
-            "RED ROMANCE",
-            "DARK ROMANCE"
+            "DARK ROMANCE",
+            "RED ROMANCE"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -554,9 +554,9 @@
           "id": "Q07",
           "query": "Rekomendasi standing flower untuk acara grand opening toko baru",
           "top_retrieved_ids": [
-            "KB-PROD-SA-075",
-            "KB-PROD-SA-078",
-            "KB-PROD-SA-076"
+            "KB-PROD-SA-074",
+            "KB-PROD-SA-077",
+            "KB-PROD-SA-075"
           ],
           "top_retrieved_names": [
             "PEACH",
@@ -573,13 +573,13 @@
           "id": "Q08",
           "query": "Ada paket bunga plus kue (bag & cake) atau teddy bag untuk kejutan ulang tahun?",
           "top_retrieved_ids": [
-            "KB-PROD-SA-062",
             "KB-PROD-SA-060",
+            "KB-PROD-SA-062",
             "KB-PROD-SA-059"
           ],
           "top_retrieved_names": [
-            "TEDDY BAG_B",
             "TEDDY BAG FRESH",
+            "TEDDY BAG_B",
             "TEDDY BAG PINK"
           ],
           "reciprocal_rank": 1.0,
@@ -764,13 +764,13 @@
           "query": "Bunga warna ungu (purple edition) yang elegan di bawah 450 ribu",
           "top_retrieved_ids": [
             "KB-PROD-FF-065",
-            "KB-PROD-AF-034",
-            "KB-PROD-AF-038"
+            "KB-PROD-AF-038",
+            "KB-PROD-AF-034"
           ],
           "top_retrieved_names": [
             "DEEP PURPLE",
-            "ITS PURPLE",
-            "PURE PURPLE"
+            "PURE PURPLE",
+            "ITS PURPLE"
           ],
           "reciprocal_rank": 1.0,
           "precision@3": 1.0,
@@ -783,12 +783,12 @@
           "query": "Buket bunga murah budget 200 ribuan sampai 250 ribuan untuk hadiah sahabat",
           "top_retrieved_ids": [
             "KB-PROD-FF-018",
-            "KB-PROD-FF-159",
+            "KB-PROD-FF-164",
             "KB-PROD-FF-157"
           ],
           "top_retrieved_names": [
             "GOLDEN SUN",
-            "PETAL",
+            "SKYBLU",
             "BRIZZE"
           ],
           "reciprocal_rank": 1.0,

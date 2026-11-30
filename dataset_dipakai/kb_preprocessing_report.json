@@ -1,10 +1,10 @@
 {
-  "total_clean_kb_chunks": 381,
+  "total_clean_kb_chunks": 380,
   "by_doc_type": {
     "policy_faq": 5,
     "addons_pricelist": 1,
     "edition_overview": 26,
-    "product": 349
+    "product": 348
   },
   "by_category": {
     "Layanan & Kebijakan": 5,
@@ -12,16 +12,16 @@
     "Money Bouquet": 8,
     "Fresh Flower": 177,
     "Artificial Flower": 108,
-    "Special Arrangements": 82
+    "Special Arrangements": 81
   },
   "handover_enrichment_summary": {
     "handover_dir_present": true,
     "product_master_rows": 342,
-    "matched_products_with_canonical_id": 342,
-    "matched_with_image_file": 342,
+    "matched_products_with_canonical_id": 341,
+    "matched_with_image_file": 341,
     "rag_status_distribution": {
       "ready": 291,
-      "needs_confirmation": 48,
+      "needs_confirmation": 47,
       "no_price": 3
     }
   },
@@ -85,21 +85,35 @@
       "edition": "Peach Edition",
       "product_name": "BEAUTY PEACH",
       "raw_price": "0",
-      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Menyesuaikan)' (Harga menyesuaikan (konfirmasi langsung ke Admin WhatsApp) karena aksesoris/printilan tambahan berasal dari customer, sedangkan Kalerose Florist hanya menyediakan bunga dan jasa rangkaiannya (arrangement).)"
     },
     {
       "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
       "edition": "Bloombox Arrangements",
       "product_name": "TRUE PINK",
       "raw_price": "-",
-      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Menyesuaikan)' (Harga menyesuaikan (konfirmasi langsung ke Admin WhatsApp) karena aksesoris/printilan tambahan berasal dari customer, sedangkan Kalerose Florist hanya menyediakan bunga dan jasa rangkaiannya (arrangement).)"
+    },
+    {
+      "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
+      "edition": "Bag & Cake",
+      "product_name": "BAG WITH CAKE",
+      "raw_price": "450.000",
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Menyesuaikan Varian Tas & Cake)' (Varian Bag With Cake di katalog merupakan satu produk yang sama dengan pilihan warna tas dan jenis kue (cake) yang berbeda. Silakan hubungi Admin WhatsApp untuk konfirmasi pilihan warna tas, jenis cake, dan penyesuaian harganya.)"
+    },
+    {
+      "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
+      "edition": "Bag & Cake",
+      "product_name": "BAG WITH CAKE",
+      "raw_price": "450.000",
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Menyesuaikan Varian Tas & Cake)' (Varian Bag With Cake di katalog merupakan satu produk yang sama dengan pilihan warna tas dan jenis kue (cake) yang berbeda. Silakan hubungi Admin WhatsApp untuk konfirmasi pilihan warna tas, jenis cake, dan penyesuaian harganya.)"
     },
     {
       "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
       "edition": "Bag & Cake",
       "product_name": "ROYAL BASKET",
       "raw_price": "0",
-      "action": "Set price_idr=0 dan price_display='Hubungi Admin (Harga Konfirmasi)'"
+      "action": "Set price_idr=0 dan price_display='Hubungi Admin (By Request / Occasional)' (Produk ini bersifat occasional (khusus acara tertentu) dan dipesan secara by request (umumnya untuk pemesanan lebih dari 5 rangkaian). Silakan hubungi Admin WhatsApp untuk konsultasi dan penyesuaian harga.)"
     }
   ],
   "duplicate_entries_detected": [
@@ -108,28 +122,32 @@
       "edition": "Lily Edition",
       "product_name": "GARDEN LILY",
       "price_display": "Rp1.200.000",
-      "occurrence": 2
+      "occurrence": 2,
+      "action": "Dicatat"
     },
     {
       "source_document": "3_Catalogue_Artificial_Flower_Kalerose_2026.txt",
       "edition": "Purple Edition",
       "product_name": "PETITE PURPLE",
       "price_display": "Rp285.000",
-      "occurrence": 2
+      "occurrence": 2,
+      "action": "Dicatat"
     },
     {
       "source_document": "3_Catalogue_Artificial_Flower_Kalerose_2026.txt",
       "edition": "Blue Edition",
       "product_name": "BLUE GRAD",
       "price_display": "Rp350.000",
-      "occurrence": 2
+      "occurrence": 2,
+      "action": "Dicatat"
     },
     {
       "source_document": "4_Catalogue_Special_Arrangements_Kalerose_2026.txt",
       "edition": "Bag & Cake",
       "product_name": "BAG WITH CAKE",
-      "price_display": "Rp450.000",
-      "occurrence": 2
+      "price_display": "Hubungi Admin (Harga Menyesuaikan Varian Tas & Cake)",
+      "occurrence": 2,
+      "action": "Digabungkan menjadi 1 produk (varian warna tas & jenis cake)"
     }
   ]
 }
