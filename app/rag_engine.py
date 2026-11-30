@@ -32,6 +32,8 @@ from app.intent_slots import IntentClassifierAdapter, extract_slots
 from app.prompts import build_rag_prompt
 from app.vector_store import KaleroseVectorStore
 
+SPECIAL_ADMIN_PRODUCTS = {"TRUE PINK", "BEAUTY PEACH", "ROYAL BASKET", "BAG WITH CAKE"}
+
 
 def build_whatsapp_url(intent: str, slots: Dict[str, Any], product_names: Optional[List[str]] = None) -> str:
     """
@@ -248,6 +250,21 @@ class KaleroseRAGChatbot:
 
         lines = [intro, ""]
         selected_prods = product_docs[:4]
+        msg_lower = user_message.lower()
+        asked_special_product = any(sp.lower() in msg_lower for sp in SPECIAL_ADMIN_PRODUCTS)
+        if asked_special_product:
+            special_matches = [
+                p for p in product_docs
+                if p.get("product_name", "").upper() in SPECIAL_ADMIN_PRODUCTS
+                and p.get("product_name", "").lower() in msg_lower
+            ]
+            if special_matches:
+                selected_prods = special_matches
+
+        has_special_admin_product = any(
+            p.get("product_name", "").upper() in SPECIAL_ADMIN_PRODUCTS for p in selected_prods
+        )
+
         if selected_prods:
             for idx, p in enumerate(selected_prods, 1):
                 fresh_label = {
@@ -256,9 +273,14 @@ class KaleroseRAGChatbot:
                     "money": "Buket Uang (Money Bouquet)",
                     "fresh_or_special": "Special Arrangement",
                 }.get(p.get("flower_freshness", ""), p.get("category", ""))
+                special_note = ""
+                if "Ketentuan Khusus & Harga:" in p["text"]:
+                    note_body = p["text"].split("Ketentuan Khusus & Harga:")[-1].split("Makna & Kecocokan:")[0].strip()
+                    special_note = f"   - *Ketentuan Harga*: {note_body}\n"
                 lines.append(
                     f"{idx}. **{p['product_name']}** — **{p['price_display']}**\n"
                     f"   - *Koleksi*: {p['category']} ({p['sub_category']}) | *Jenis*: {fresh_label}\n"
+                    f"{special_note}"
                     f"   - *Karakter*: {p['text'].split('Makna & Kecocokan:')[-1].split('Direkomendasikan untuk:')[0].strip()}"
                 )
         elif edition_docs:
@@ -271,7 +293,10 @@ class KaleroseRAGChatbot:
             )
 
         lines.append("")
-        lines.append("*(Setiap pembelian sudah mendapatkan **Greeting Card gratis**, serta **Paperbag gratis** untuk transaksi minimal Rp250.000.)*")
+        if has_special_admin_product:
+            lines.append("*(Setiap pembelian sudah mendapatkan **Greeting Card gratis**.)*")
+        else:
+            lines.append("*(Setiap pembelian sudah mendapatkan **Greeting Card gratis**, serta **Paperbag gratis** untuk transaksi minimal Rp250.000.)*")
 
         # Follow-up question mengikuti prinsip SOP "Jangan hanya menjawab - bantu!"
         if intent == "rekomendasi_produk" and missing_slots:
@@ -350,8 +375,12 @@ class KaleroseRAGChatbot:
             product_names=top_prod_names or session_state.last_recommended_products,
         )
 
-        needs_wa_redirect = intent in ("pemesanan", "keluhan") or bool(
-            merged_slots.get("is_urgent")
+        asked_special_admin = any(sp.lower() in message.lower() for sp in SPECIAL_ADMIN_PRODUCTS)
+        needs_wa_redirect = (
+            intent in ("pemesanan", "keluhan")
+            or bool(merged_slots.get("is_urgent"))
+            or asked_special_admin
+            or (bool(top_prod_names) and top_prod_names[0].upper() in SPECIAL_ADMIN_PRODUCTS)
         )
 
         # 4. Susun Prompt Terstruktur per Intent
