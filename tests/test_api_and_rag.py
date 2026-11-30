@@ -100,3 +100,25 @@ def test_input_validation_error_handling():
     data = resp.json()
     assert data["status"] == "error"
     assert data["error_code"] == "INVALID_INPUT"
+
+
+def test_special_products_no_price_and_admin_redirect():
+    records = load_kb_records()
+    special_names = {"TRUE PINK", "BEAUTY PEACH", "ROYAL BASKET", "BAG WITH CAKE"}
+    special_chunks = [r for r in records if r.get("doc_type") == "product" and r.get("product_name") in special_names]
+    # BAG WITH CAKE sudah digabung menjadi 1 produk, sehingga total 4 produk spesial
+    assert len(special_chunks) == 4
+    for sc in special_chunks:
+        assert sc["price_idr"] == 0
+        assert "Hubungi Admin" in sc["price_display"]
+        assert "Rp" not in sc["price_display"]
+
+    # Uji tanya produk Bag With Cake -> needs_whatsapp_redirect True & mengarahkan ke admin
+    resp = client.post(
+        "/api/v1/chat",
+        json={"session_id": "pytest-special-01", "message": "Berapa harga Bag With Cake dan Royal Basket?"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["needs_whatsapp_redirect"] is True
+    assert "Rp450.000" not in data["reply"]
