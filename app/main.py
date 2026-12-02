@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.config import GEMINI_API_KEY, GEMINI_MODEL, KALEROSE_WA_DISPLAY, LOCAL_LLM_ENABLED
 from app.rag_engine import KaleroseRAGChatbot
+from app.recommender import recommend_products
 
 app = FastAPI(
     title="Kalerose Florist RAG Chatbot API",
@@ -112,6 +113,12 @@ class RetrieveRequest(BaseModel):
     intent: Optional[str] = Field(default=None, examples=["rekomendasi_produk"])
     slots: Optional[Dict[str, Any]] = Field(default=None, examples=[{"occasion": "wisuda", "budget_max": 350000}])
 
+class RecommendRequest(BaseModel):
+    budget_max: int = Field(..., gt=0, le=100_000_000, description="Anggaran maksimal dalam rupiah.", examples=[300000])
+    occasion: Optional[str] = Field(default=None, max_length=50, examples=["wisuda"])
+    color: Optional[str] = Field(default=None, max_length=30, description="Kode warna: red, pink, white, yellow, purple, blue, peach, green, colorful.", examples=["pink"])
+    category: Optional[str] = Field(default=None, max_length=50, examples=["fresh flower"])
+    limit: int = Field(default=5, ge=1, le=10)
 
 # ==========================================
 # Custom Error Handlers
@@ -222,3 +229,17 @@ def retrieve_documents(payload: RetrieveRequest) -> Dict[str, Any]:
         "count": len(docs),
         "results": docs,
     }
+
+@app.post("/api/v1/recommend", tags=["Rekomendasi Produk"])
+def recommend_endpoint(payload: RecommendRequest) -> Dict[str, Any]:
+    if not chatbot.vector_store.records:
+        chatbot.vector_store.load_or_build()
+    result = recommend_products(
+        chatbot.vector_store.records,
+        budget_max=payload.budget_max,
+        occasion=payload.occasion,
+        color=payload.color,
+        category=payload.category,
+        limit=payload.limit,
+    )
+    return {"status": "success", **result}
