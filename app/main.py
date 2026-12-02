@@ -130,7 +130,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         content={
             "status": "error",
             "error_code": "INVALID_INPUT",
-            "message": "Input yang dikirimkan tidak valid. Pastikan 'message' terisi teks yang benar.",
+            "message": "Input yang dikirimkan tidak valid. Lihat 'details' untuk isian yang perlu diperbaiki.",
             "details": jsonable_encoder(exc.errors()),
         },
     )

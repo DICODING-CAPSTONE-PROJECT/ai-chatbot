@@ -39,3 +39,5 @@ def test_anggaran_bukan_angka_ditolak():
 def test_anggaran_kosong_ditolak():
     r = client.post("/api/v1/recommend", json={})
     assert r.status_code == 422
+    assert "budget_max" in str(r.json()["details"])
+    assert "'message'" not in r.json()["message"]
