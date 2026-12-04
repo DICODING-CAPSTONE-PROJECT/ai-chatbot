@@ -282,18 +282,61 @@ Memproses pesan pelanggan dan mengembalikan jawaban chatbot beserta metadata int
 {
   "status": "error",
   "error_code": "INVALID_INPUT",
-  "message": "Input yang dikirimkan tidak valid. Pastikan 'message' terisi teks yang benar.",
+  "message": "Input yang dikirimkan tidak valid. Lihat 'details' untuk isian yang perlu diperbaiki.",
   "details": []
 }
 ```
+*(Jika terjadi gangguan internal pada proses generasi jawaban, endpoint mengembalikan status `503 Service Unavailable` dengan `error_code: "AI_SERVICE_ERROR"` beserta pesan pengalihan ke WhatsApp admin.)*
 
-### 2. Endpoint Pendukung Lainnya
-- `GET /api/v1/health` — Mengecek kesiapan service, jumlah dokumen di *knowledge base*, dan status koneksi ChromaDB.
+### 2. `POST /api/v1/recommend`
+Menghasilkan rekomendasi produk berbasis aturan (*rule-based*) untuk fitur quiz/filter di website. Produk disaring berdasarkan anggaran maksimal (`budget_max`), warna (`color`), kategori (`category`), dan diprioritaskan berdasarkan kecocokan acara (`occasion`). Jika tidak ada yang cocok persis, filter dilonggarkan secara bertahap (`color` → `category` → `budget_max` terdekat).
+
+**Contoh Request:**
+```json
+{
+  "budget_max": 300000,
+  "occasion": "wisuda",
+  "color": "pink",
+  "category": "fresh flower",
+  "limit": 5
+}
+```
+- `budget_max` *(wajib)*: Anggaran maksimal dalam rupiah (`1` s.d. `100000000`).
+- `occasion`, `color`, `category` *(opsional)*: Nilai `color` yang didukung meliputi `red`, `pink`, `white`, `yellow`, `purple`, `blue`, `peach`, `green`, dan `colorful`.
+- `limit` *(opsional, default `5`)*: Jumlah produk maksimal yang dikembalikan (`1` s.d. `10`).
+
+**Contoh Response (`200 OK`):**
+```json
+{
+  "status": "success",
+  "match_type": "exact",
+  "message": "Berikut produk yang sesuai dengan pilihan Kakak.",
+  "relaxed_filters": [],
+  "count": 1,
+  "results": [
+    {
+      "product_id": "KR-FRS-0042",
+      "product_name": "SWEET PINK",
+      "category": "Fresh Flower",
+      "sub_category": "Pink Edition",
+      "price_idr": 275000,
+      "price_display": "Rp275.000",
+      "color_theme": "pink",
+      "image_file": "data/interim/images/fresh/fresh_p010_1.jpg",
+      "occasion_match": true
+    }
+  ]
+}
+```
+*(Nilai `match_type` terdiri dari `exact`, `relaxed`, atau `nearest_price`, dengan daftar filter yang dilonggarkan tercatat pada `relaxed_filters`.)*
+
+### 3. Endpoint Pendukung Lainnya
+- `GET /api/v1/health` — Mengecek kesiapan service, jumlah dokumen di *knowledge base*, status koneksi ChromaDB, dan status pemuatan model intent.
 - `GET /api/v1/sessions/{session_id}` — Melihat slot dan riwayat percakapan yang tersimpan pada sesi tertentu.
 - `DELETE /api/v1/sessions/{session_id}` — Mengosongkan state percakapan untuk sesi tertentu.
 - `POST /api/v1/retrieve` — Mengambil dokumen relevan dari ChromaDB secara langsung untuk keperluan debugging.
 
-### 3. Contoh Pemanggilan dari Backend Express (Axios)
+### 4. Contoh Pemanggilan dari Backend Express (Axios)
 ```javascript
 import axios from "axios";
 
@@ -305,6 +348,11 @@ export async function sendChatToAIService(sessionId, message) {
     message,
     top_k: 5,
   });
+  return data;
+}
+
+export async function getRecommendationsFromAIService(payload) {
+  const { data } = await axios.post(`${AI_SERVICE_URL}/api/v1/recommend`, payload);
   return data;
 }
 ```
