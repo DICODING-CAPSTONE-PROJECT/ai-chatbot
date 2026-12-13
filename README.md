@@ -21,7 +21,7 @@ Berikut daftar sumber data, model, dan pustaka yang dipakai di dalam modul ini:
 | Data Review Awal | File hasil pelabelan kelayakan chunk SOP (`.csv` & `.jsonl`) | Digunakan untuk memisahkan bagian SOP internal karyawan dengan informasi layanan yang boleh diakses pelanggan. |
 | API Model Generatif | Google Gemini API (`gemini-3.5-flash-lite`) | Model generatif untuk menyusun jawaban berbasis dokumen yang diambil dari vector database. |
 | Vector Database | ChromaDB (`chromadb`) | Penyimpanan vektor lokal (`chroma_db/`) dengan pencarian *cosine similarity* dan filter metadata. |
-| Pemrosesan Teks & ML | `scikit-learn` (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`, `LogisticRegression`), `numpy` | Ekstraksi fitur embedding teks (*hybrid word + char n-gram*) serta model klasifikasi intent bawaan. |
+| Pemrosesan Teks & Embedding | `scikit-learn` (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`), `numpy` | Ekstraksi fitur embedding teks (*hybrid word + char n-gram*) untuk pencarian dokumen di ChromaDB. |
 | Web Service & Pengujian | `fastapi`, `uvicorn`, `pydantic`, `httpx`, `python-dotenv`, `pytest` | Pembuatan REST API (`/api/v1/...`), validasi input, dokumentasi Swagger, dan pengujian otomatis. |
 
 ---
@@ -83,52 +83,7 @@ Sistem membagi pesan pengguna ke dalam 7 intent utama dan menyesuaikan cara menj
 - **`sapaan`**: Membalas sapaan awal pelanggan dengan ramah dan menanyakan kebutuhan acaranya.
 - **`out_of_context`**: Menolak dengan sopan jika pengguna bertanya hal di luar urusan toko bunga.
 
-*(Catatan integrasi model teman: Modul `app/intent_slots.py` sudah terintegrasi dengan model klasifikasi intent `models/intent/intent_tfidf_logreg.joblib` dari rekan tim AI melalui `INTENT_MODEL_PATH`, lengkap dengan pemetaan 7 label ke alur RAG serta dukungan override via `.env`.)*
-
----
-
-## Evaluasi & Perbandingan Model Klasifikasi Intent
-
-Sebelum pesan pelanggan masuk ke tahap pencarian dokumen di ChromaDB, pesan diklasifikasikan terlebih dahulu oleh model intent (`models/intent/intent_tfidf_logreg.joblib`). Berikut tahapan persiapan data, penanganan distribusi kelas, dan perbandingan model klasifikasi intent yang dilakukan:
-
-### 1. Pemeriksaan Keseimbangan Kelas & Pembagian Data Uji
-Dataset pelatihan intent dibangun dari **350 sampel pesan pelanggan** yang terbagi merata ke dalam **7 kelas** (masing-masing **50 sampel per kelas**: `tanya_produk`, `tanya_layanan`, `pemesanan`, `custom_order`, `keluhan`, `lainnya`, dan `di_luar_konteks`). Setelah pembersihan 5 baris data *out-of-context* yang ambigu, tersisa **345 sampel** dengan distribusi yang sudah seimbang antarkelas sehingga tidak terjadi ketimpangan kelas (*class imbalance*) yang ekstrem.
-
-Untuk mencegah kebocoran pola kalimat (*data leakage*) antara data latih dan data uji:
-- **Data Latih (`train` — 247 sampel)**: Berisi kalimat berbasis variasi template dan data sintetis (`31–38` sampel per kelas).
-- **Data Uji (`test` — 98 sampel)**: Disisihkan khusus dari kalimat yang ditulis manual (*hand-written*) ditambah 14 sampel uji `di_luar_konteks` (`12–17` sampel per kelas).
-
-### 2. Preprocessing Teks & Peningkatan Kinerja Fitur
-Agar model tahan terhadap gaya ketikan chat Bahasa Indonesia yang sering disingkat atau salah ketik (*typo*), diterapkan tahapan berikut sebelum ekstraksi fitur:
-- **Normalisasi huruf & tanda baca**: Mengubah teks ke huruf kecil (*lowercase*), menghapus simbol non-alfanumerik, dan merapikan huruf berulang (misalnya *"donggg"* → *"dong"*, *"bungaaa"* → *"bunga"*).
-- **Kamus ekspansi singkatan chat**: Mengubah singkatan umum menjadi kata baku (`yg` → `yang`, `utk` → `untuk`, `dgn` → `dengan`, `brp` → `berapa`, `udh` → `sudah`, `blm` → `belum`, `gak/ga` → `tidak`, `bgt` → `banget`, `bnga` → `bunga`, `gmn` → `gimana`, `mksh` → `makasih`, `skrg` → `sekarang`, `kalo` → `kalau`).
-- **Representasi Character N-gram (`char_wb`, rentang 2–4)**: Menggunakan potongan karakter di dalam batas kata sehingga variasi ejaan tetap memiliki kemiripan fitur yang tinggi.
-
-### 3. Perbandingan 2 Model Klasifikasi Intent pada Data Uji (98 Sampel)
-Dua arsitektur model dilatih pada split yang sama dan dievaluasi pada 98 data uji menggunakan metrik **`Macro-F1`**, **`Weighted-F1`**, dan **`Accuracy`**:
-
-1. **Model A (`TF-IDF char_wb (2,4) + LogisticRegression(max_iter=1000)` — Dipilih)**
-2. **Model B (`Keras Sequential MLP`: `TextVectorization(char ngrams 2..4, tf_idf)` → `Dense(64, relu)` → `Dropout(0.3)` → `Dense(7, softmax)` dengan `EarlyStopping`)**
-
-| Model Klasifikasi Intent | Accuracy (Test) | Macro Precision | Macro Recall | Macro F1-Score | Weighted F1-Score |
-|---|---:|---:|---:|---:|---:|
-| **Model A (`TF-IDF char_wb + LogisticRegression`)** | **88.00%** | **0.89** | **0.88** | **0.885** | **0.88** |
-| Model B (`Keras MLP + TextVectorization`) | 69.00% | 0.75 | 0.70 | 0.685 | 0.68 |
-
-**Rincian F1-Score per Kelas pada Model Terpilih (Model A vs Model B):**
-
-| Kelas Intent (Label Model) | Pemetaan di Chatbot RAG | F1-Score Model A (LogReg) | F1-Score Model B (Keras MLP) | Jumlah Data Uji (`support`) |
-|---|---|---:|---:|---:|
-| `custom_order` | `rekomendasi_produk` | **0.77** | 0.81 | 14 |
-| `di_luar_konteks` | `out_of_context` | **0.90** | 0.33 | 14 |
-| `keluhan` | `keluhan` | **0.93** | 0.84 | 14 |
-| `lainnya` | `sapaan` | **1.00** | 0.82 | 12 |
-| `pemesanan` | `pemesanan` | **0.90** | 0.72 | 15 |
-| `tanya_layanan` | `info_layanan` | **0.91** | 0.67 | 12 |
-| `tanya_produk` | `tanya_produk` | **0.79** | 0.60 | 17 |
-
-**Alasan memilih Model A (`intent_tfidf_logreg.joblib`):**
-Pada ukuran dataset ratusan sampel dengan fitur *character n-gram* berdimensi tinggi, `LogisticRegression` dengan regularisasi L2 jauh lebih stabil dan tidak mengalami *overfitting* dibanding jaringan saraf `Keras MLP` (`Macro-F1` **0.885** vs **0.685**). Selain itu, Model A mencatat F1-score **0.90** pada kelas `di_luar_konteks` (sedangkan Keras MLP hanya mencapai **0.33**), ukurannya sangat ringan (`169 KB`), dan tidak membutuhkan dependensi berat saat dijalankan di server FastAPI.
+*(Integrasi model klasifikasi intent: Model klasifikasi intent dikembangkan dan didokumentasikan secara terpisah oleh rekan tim AI. Di dalam pipeline RAG ini, model tersebut dimuat melalui `app/intent_slots.py` dan berfungsi sebagai lapisan awal sebelum ChromaDB dan Gemini API untuk memblokir pertanyaan di luar konteks, mengarahkan alur percakapan ke 7 intent di atas, serta memilih template prompt yang sesuai.)*
 
 ---
 
@@ -193,7 +148,7 @@ cp .env.example .env
 ```
 Isi variabel yang dibutuhkan di `.env`:
 - `GEMINI_API_KEY`: API key Gemini untuk generasi jawaban LLM. Jika belum diisi atau kuota gratis sedang habis, sistem otomatis memakai generator berbasis template RAG sehingga endpoint tidak akan mengalami crash.
-- `INTENT_MODEL_PATH`: *(Opsional)* Path ke file model `.pkl` klasifikasi intent dari rekan tim AI. Jika dikosongkan, sistem memakai classifier bawaan.
+- `INTENT_MODEL_PATH`: *(Opsional)* Path ke file model klasifikasi intent eksternal yang dipakai sebagai router di depan pipeline RAG. Jika dikosongkan, sistem otomatis memakai konfigurasi default.
 
 ### 3. Menjalankan Server API Sehari-hari
 Untuk menyalakan server, cukup jalankan satu perintah ini:
@@ -223,7 +178,12 @@ python -m pytest -v
 
 ## Kontrak API untuk Integrasi Tim Full-Stack
 
-Layanan ini dirancang untuk dipanggil oleh **Backend aplikasi web** (misalnya Express/Node.js), bukan dipanggil langsung dari sisi browser frontend, agar riwayat percakapan dapat disimpan ke database utama oleh backend.
+Layanan ini sudah dideploy secara online dan dirancang untuk dipanggil oleh **Backend aplikasi web** (misalnya Express/Node.js), bukan dipanggil langsung dari sisi browser frontend, agar riwayat percakapan dapat disimpan ke database utama oleh backend.
+
+- **Base URL (Live)**: `https://u1144-ai-umkm-bunga.gpu3.petra.ac.id`
+- **Swagger UI (Dokumentasi & Uji Interaktif)**: `https://u1144-ai-umkm-bunga.gpu3.petra.ac.id/docs`
+- **ReDoc**: `https://u1144-ai-umkm-bunga.gpu3.petra.ac.id/redoc`
+- **Health Check**: `https://u1144-ai-umkm-bunga.gpu3.petra.ac.id/api/v1/health`
 
 ### 1. `POST /api/v1/chat`
 Memproses pesan pelanggan dan mengembalikan jawaban chatbot beserta metadata intent, slot yang terdeteksi, sumber referensi katalog, serta tautan pengalihan WhatsApp.
@@ -340,7 +300,7 @@ Menghasilkan rekomendasi produk berbasis aturan (*rule-based*) untuk fitur quiz/
 ```javascript
 import axios from "axios";
 
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "https://u1144-ai-umkm-bunga.gpu3.petra.ac.id";
 
 export async function sendChatToAIService(sessionId, message) {
   const { data } = await axios.post(`${AI_SERVICE_URL}/api/v1/chat`, {
