@@ -13,7 +13,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
-from app.config import GEMINI_API_KEYS, GEMINI_MODEL, KALEROSE_WA_DISPLAY, LOCAL_LLM_ENABLED
+from app.config import (
+    GEMINI_API_KEYS,
+    GEMINI_MODEL,
+    GROQ_API_KEY,
+    GROQ_MODELS,
+    KALEROSE_WA_DISPLAY,
+    LOCAL_LLM_ENABLED,
+)
 from app.rag_engine import KaleroseRAGChatbot
 from app.recommender import recommend_products
 
@@ -152,6 +159,8 @@ def health_check() -> Dict[str, Any]:
         "gemini_api_configured": bool(GEMINI_API_KEYS),
         "gemini_api_keys_count": len(GEMINI_API_KEYS),
         "gemini_model": GEMINI_MODEL,
+        "groq_api_configured": bool(GROQ_API_KEY),
+        "groq_models": GROQ_MODELS,
         "local_llm_enabled": LOCAL_LLM_ENABLED,
         "external_intent_model_loaded": chatbot.intent_classifier.external_model is not None,
         "external_intent_model_name": chatbot.intent_classifier.external_model_name,

@@ -9,6 +9,7 @@ Mengintegrasikan:
 6. WhatsApp Click-to-Chat URL Builder (wa.me/6285174140768)
 """
 
+import re
 import time
 import urllib.parse
 from typing import Any, Dict, List, Optional
@@ -20,6 +21,11 @@ from app.config import (
     GEMINI_KEY_COOLDOWN_SECONDS,
     GEMINI_MODEL,
     GEMINI_TIMEOUT_SECONDS,
+    GROQ_API_KEY,
+    GROQ_BASE_URL,
+    GROQ_COOLDOWN_SECONDS,
+    GROQ_MODELS,
+    GROQ_TIMEOUT_SECONDS,
     KALEROSE_IG,
     KALEROSE_STORE_ADDRESS,
     KALEROSE_WA_DISPLAY,
@@ -70,6 +76,16 @@ class KaleroseRAGChatbot:
         self._gemini_api_keys: List[str] = list(GEMINI_API_KEYS)
         self._gemini_key_cooldown_until: Dict[int, float] = {}
         self._last_gemini_key_slot: int = 0
+        self._groq_api_key: str = GROQ_API_KEY
+        self._groq_models: List[str] = list(GROQ_MODELS)
+        self._groq_model_cooldown_until: Dict[str, float] = {}
+        self._last_groq_model: str = ""
+
+    @staticmethod
+    def _clean_llm_output(text: str) -> str:
+        """Menghapus tag internal <think>...</think> (jika muncul pada model reasoning) dan merapikan spasi."""
+        cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
+        return cleaned.strip()
 
     def _call_gemini_api(self, prompt: str) -> Optional[str]:
         """
@@ -119,6 +135,61 @@ class KaleroseRAGChatbot:
                     elif resp.status_code in (429, 403):
                         if GEMINI_KEY_COOLDOWN_SECONDS > 0:
                             self._gemini_key_cooldown_until[idx] = time.monotonic() + GEMINI_KEY_COOLDOWN_SECONDS
+                        continue
+                    else:
+                        continue
+                except Exception:
+                    continue
+        return None
+
+    def _call_groq_api(self, prompt: str) -> Optional[str]:
+        """
+        Memanggil Groq API (OpenAI-compatible) sebagai fallback lintas-provider saat seluruh
+        API key Gemini sedang rate-limit/gangguan. Mendukung multi-model fallback otomatis
+        (mis. openai/gpt-oss-120b -> qwen/qwen3.8-27b -> openai/gpt-oss-20b) dengan cooldown 429.
+        """
+        if not self._groq_api_key or not self._groq_models:
+            return None
+
+        url = f"{GROQ_BASE_URL.rstrip('/')}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self._groq_api_key}",
+            "Content-Type": "application/json",
+        }
+
+        now = time.monotonic()
+        candidate_models = [
+            m for m in self._groq_models if self._groq_model_cooldown_until.get(m, 0.0) <= now
+        ]
+        if not candidate_models:
+            return None
+
+        with httpx.Client(timeout=GROQ_TIMEOUT_SECONDS) as client:
+            for model_name in candidate_models:
+                payload: Dict[str, Any] = {
+                    "model": model_name,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.3,
+                    "max_completion_tokens": 700,
+                }
+                if "gpt-oss" in model_name.lower():
+                    payload["reasoning_effort"] = "low"
+
+                try:
+                    resp = client.post(url, headers=headers, json=payload)
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        choices = data.get("choices", [])
+                        if choices:
+                            content = choices[0].get("message", {}).get("content") or ""
+                            cleaned = self._clean_llm_output(str(content))
+                            if cleaned:
+                                self._groq_model_cooldown_until.pop(model_name, None)
+                                self._last_groq_model = model_name
+                                return cleaned
+                    elif resp.status_code in (429, 403):
+                        if GROQ_COOLDOWN_SECONDS > 0:
+                            self._groq_model_cooldown_until[model_name] = time.monotonic() + GROQ_COOLDOWN_SECONDS
                         continue
                     else:
                         continue
@@ -424,7 +495,7 @@ class KaleroseRAGChatbot:
             history=session_state.history,
         )
 
-        # 5. Generasi Jawaban (Gemini API -> Local LLM -> Grounded Template Generator)
+        # 5. Generasi Jawaban (Gemini API -> Groq API -> Local LLM -> Grounded Template Generator)
         generation_source = "grounded_rag_template"
         reply_text: Optional[str] = None
 
@@ -437,10 +508,15 @@ class KaleroseRAGChatbot:
                 else:
                     generation_source = f"gemini_api ({GEMINI_MODEL})"
             else:
-                local_reply = self._call_local_llm(prompt)
-                if local_reply:
-                    reply_text = local_reply
-                    generation_source = f"local_llm ({LOCAL_LLM_MODEL})"
+                groq_reply = self._call_groq_api(prompt)
+                if groq_reply:
+                    reply_text = groq_reply
+                    generation_source = f"groq_api ({self._last_groq_model})"
+                else:
+                    local_reply = self._call_local_llm(prompt)
+                    if local_reply:
+                        reply_text = local_reply
+                        generation_source = f"local_llm ({LOCAL_LLM_MODEL})"
 
         if not reply_text:
             reply_text = self._generate_grounded_template_reply(
