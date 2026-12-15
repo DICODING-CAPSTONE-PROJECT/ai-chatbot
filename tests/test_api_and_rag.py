@@ -40,6 +40,8 @@ def test_health_and_openapi_docs():
     assert data["external_intent_model_loaded"] is True
     assert data["external_intent_model_name"] == "intent_tfidf_logreg.joblib"
     assert isinstance(data["gemini_api_keys_count"], int)
+    assert isinstance(data["groq_api_configured"], bool)
+    assert isinstance(data["groq_models"], list) and len(data["groq_models"]) >= 1
 
     openapi_resp = client.get("/openapi.json")
     assert openapi_resp.status_code == 200
@@ -186,3 +188,60 @@ def test_gemini_backup_api_key_fallback_on_rate_limit():
         chatbot._gemini_api_keys = original_keys
         chatbot._gemini_key_cooldown_until = original_cooldowns
         chatbot._last_gemini_key_slot = original_slot
+
+
+def test_groq_multi_model_fallback_and_think_tag_cleanup():
+    original_key = chatbot._groq_api_key
+    original_models = list(chatbot._groq_models)
+    original_cooldowns = dict(chatbot._groq_model_cooldown_until)
+    original_last = chatbot._last_groq_model
+
+    try:
+        chatbot._groq_api_key = "gsk_test_dummy_key"
+        chatbot._groq_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        chatbot._groq_model_cooldown_until = {}
+        chatbot._last_groq_model = ""
+
+        called_models = []
+
+        def fake_post(url, headers=None, json=None):
+            model_name = (json or {}).get("model")
+            called_models.append(model_name)
+            resp = MagicMock()
+            if model_name == "openai/gpt-oss-120b":
+                resp.status_code = 429
+            else:
+                resp.status_code = 200
+                resp.json.return_value = {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": "<think>cek konteks dulu</think>\nHalo Kak! Ini jawaban dari Groq fallback."
+                            }
+                        }
+                    ]
+                }
+            return resp
+
+        fake_client = MagicMock()
+        fake_client.__enter__.return_value = fake_client
+        fake_client.__exit__.return_value = None
+        fake_client.post.side_effect = fake_post
+
+        with patch("app.rag_engine.httpx.Client", return_value=fake_client):
+            # Panggilan 1: gpt-oss-120b kena 429 -> otomatis pindah ke qwen/qwen3.8-27b + bersihkan tag <think>
+            reply1 = chatbot._call_groq_api("Halo tes Groq")
+            assert reply1 == "Halo Kak! Ini jawaban dari Groq fallback."
+            assert chatbot._last_groq_model == "qwen/qwen3.8-27b"
+            assert called_models == ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+
+            # Panggilan 2: gpt-oss-120b masih dalam cooldown -> langsung panggil qwen/qwen3.8-27b
+            called_models.clear()
+            reply2 = chatbot._call_groq_api("Halo tes Groq kedua")
+            assert reply2 == "Halo Kak! Ini jawaban dari Groq fallback."
+            assert called_models == ["qwen/qwen3.8-27b"]
+    finally:
+        chatbot._groq_api_key = original_key
+        chatbot._groq_models = original_models
+        chatbot._groq_model_cooldown_until = original_cooldowns
+        chatbot._last_groq_model = original_last
