@@ -19,7 +19,7 @@ Berikut daftar sumber data, model, dan pustaka yang dipakai di dalam modul ini:
 | Data Primer Katalog | 4 dokumen katalog produk 2026 (*Money Bouquet*, *Fresh Flower*, *Artificial Flower*, *Special Arrangements*) | Data asli dari mitra UMKM berisi daftar produk, edisi warna/jenis bunga, harga, ukuran buket, dan daftar *add-ons*. |
 | Data Primer SOP | 2 dokumen SOP (SOP Admin & SOP Operasional) | Acuan standar pelayanan pelanggan, gaya komunikasi admin, serta aturan pemesanan dan pengiriman. |
 | Data Review Awal | File hasil pelabelan kelayakan chunk SOP (`.csv` & `.jsonl`) | Digunakan untuk memisahkan bagian SOP internal karyawan dengan informasi layanan yang boleh diakses pelanggan. |
-| API Model Generatif | Google Gemini API (`gemini-3.5-flash-lite`) | Model generatif untuk menyusun jawaban berbasis dokumen yang diambil dari vector database. |
+| API Model Generatif | Google Gemini API (`gemini-3.5-flash-lite`) + Groq API fallback (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`) | Model generatif utama (mendukung primary & backup key) dengan cadangan lintas-provider Groq API otomatis saat terjadi *rate limit*, lalu *grounded template* jika semua API sedang tidak tersedia. |
 | Vector Database | ChromaDB (`chromadb`) | Penyimpanan vektor lokal (`chroma_db/`) dengan pencarian *cosine similarity* dan filter metadata. |
 | Pemrosesan Teks & Embedding | `scikit-learn` (`TfidfVectorizer`, `FeatureUnion`, `TruncatedSVD`), `numpy` | Ekstraksi fitur embedding teks (*hybrid word + char n-gram*) untuk pencarian dokumen di ChromaDB. |
 | Web Service & Pengujian | `fastapi`, `uvicorn`, `pydantic`, `httpx`, `python-dotenv`, `pytest` | Pembuatan REST API (`/api/v1/...`), validasi input, dokumentasi Swagger, dan pengujian otomatis. |
@@ -66,7 +66,7 @@ flowchart TD
     C -->|Masih Dalam Topik| E["Slot Extractor (Acara, Budget, Kategori, Warna, Jenis Bunga)"]
     E --> F["Pencarian Dokumen di ChromaDB + Filter Metadata"]
     F --> G["Penyusunan Prompt Sesuai Intent"]
-    G --> H["Generasi Jawaban (Gemini API / Template RAG)"]
+    G --> H["Generasi Jawaban (Gemini API -> Groq API -> Template RAG)"]
     H --> I["Pembuatan Tautan WhatsApp Click-to-Chat"]
     D --> J["Response JSON ke Backend"]
     I --> J
@@ -147,7 +147,9 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 Isi variabel yang dibutuhkan di `.env`:
-- `GEMINI_API_KEY`: API key Gemini untuk generasi jawaban LLM. Jika belum diisi atau kuota gratis sedang habis, sistem otomatis memakai generator berbasis template RAG sehingga endpoint tidak akan mengalami crash.
+- `GEMINI_API_KEY`: API key utama Google Gemini untuk generasi jawaban LLM.
+- `GEMINI_API_KEY_BACKUP`: *(Opsional)* API key cadangan Gemini (disarankan dari project/akun berbeda agar kuota terpisah) yang dipakai otomatis saat key utama terkena *rate limit* (`429`) atau gangguan.
+- `GROQ_API_KEY` & `GROQ_MODELS`: *(Opsional)* API key dan daftar model cadangan lintas-provider melalui Groq API (default: `openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b`). Jika seluruh API key Gemini sedang limit, sistem otomatis beralih ke Groq secara berurutan antar-model. Apabila semua API LLM belum diisi atau terkena *rate limit*, sistem tetap aman memakai generator berbasis template RAG tanpa crash.
 - `INTENT_MODEL_PATH`: *(Opsional)* Path ke file model klasifikasi intent eksternal yang dipakai sebagai router di depan pipeline RAG. Jika dikosongkan, sistem otomatis memakai konfigurasi default.
 
 ### 3. Menjalankan Server API Sehari-hari
