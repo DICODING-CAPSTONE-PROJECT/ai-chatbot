@@ -22,10 +22,24 @@ INTENT_MODEL_PATH = (
     or (str(DEFAULT_INTENT_MODEL_PATH) if DEFAULT_INTENT_MODEL_PATH.exists() else "")
 )
 
-# Gemini API Configuration
+# Gemini API Configuration (mendukung primary + backup key otomatis saat rate-limit/429)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_API_KEY_BACKUP = os.getenv("GEMINI_API_KEY_BACKUP", "").strip()
+_GEMINI_API_KEYS_EXTRA = [
+    k.strip()
+    for k in os.getenv("GEMINI_API_KEYS", "").split(",")
+    if k.strip()
+]
+
+# Gabungkan semua API key unik secara berurutan: primary -> backup -> tambahan
+GEMINI_API_KEYS = list(
+    dict.fromkeys(
+        k for k in [GEMINI_API_KEY, GEMINI_API_KEY_BACKUP, *_GEMINI_API_KEYS_EXTRA] if k
+    )
+)
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 GEMINI_TIMEOUT_SECONDS = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "").strip() or "12.0")
+GEMINI_KEY_COOLDOWN_SECONDS = float(os.getenv("GEMINI_KEY_COOLDOWN_SECONDS", "").strip() or "60.0")
 
 # Local / Open-Source LLM Optional Configuration (Ollama / OpenAI-compatible local endpoint)
 LOCAL_LLM_ENABLED = os.getenv("LOCAL_LLM_ENABLED", "false").lower() in ("1", "true", "yes")
