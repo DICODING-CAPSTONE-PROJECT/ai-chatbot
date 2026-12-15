@@ -6,9 +6,11 @@ Automated Pytest Suite untuk memverifikasi:
 4. Kontrak REST API FastAPI (/api/v1/health, /api/v1/chat, /api/v1/sessions/{id}, /api/v1/retrieve, Swagger /openapi.json, validasi 422).
 """
 
+from unittest.mock import MagicMock, patch
+
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, chatbot
 from app.vector_store import load_kb_records
 from scripts.evaluate_chatbot import OUT_OF_CONTEXT_TEST_CASES
 
@@ -37,6 +39,7 @@ def test_health_and_openapi_docs():
     assert data["knowledge_base_chunks"] >= 350
     assert data["external_intent_model_loaded"] is True
     assert data["external_intent_model_name"] == "intent_tfidf_logreg.joblib"
+    assert isinstance(data["gemini_api_keys_count"], int)
 
     openapi_resp = client.get("/openapi.json")
     assert openapi_resp.status_code == 200
@@ -122,3 +125,64 @@ def test_special_products_no_price_and_admin_redirect():
     data = resp.json()
     assert data["needs_whatsapp_redirect"] is True
     assert "Rp450.000" not in data["reply"]
+
+
+def test_gemini_backup_api_key_fallback_on_rate_limit():
+    original_keys = list(chatbot._gemini_api_keys)
+    original_cooldowns = dict(chatbot._gemini_key_cooldown_until)
+    original_slot = chatbot._last_gemini_key_slot
+
+    try:
+        chatbot._gemini_api_keys = ["primary-key-test", "backup-key-test"]
+        chatbot._gemini_key_cooldown_until = {}
+        chatbot._last_gemini_key_slot = 0
+
+        called_keys = []
+
+        def fake_post(url, headers=None, json=None):
+            used_key = (headers or {}).get("x-goog-api-key")
+            called_keys.append(used_key)
+            resp = MagicMock()
+            if used_key == "primary-key-test":
+                resp.status_code = 429
+                resp.json.return_value = {"error": {"code": 429, "message": "RESOURCE_EXHAUSTED"}}
+            else:
+                resp.status_code = 200
+                resp.json.return_value = {
+                    "candidates": [{"content": {"parts": [{"text": "Halo Kak, ini jawaban dari backup key!"}]}}]
+                }
+            return resp
+
+        fake_client = MagicMock()
+        fake_client.__enter__.return_value = fake_client
+        fake_client.__exit__.return_value = None
+        fake_client.post.side_effect = fake_post
+
+        with patch("app.rag_engine.httpx.Client", return_value=fake_client):
+            # Panggilan 1: primary-key kena 429 -> otomatis fallback ke backup-key
+            reply1 = chatbot._call_gemini_api("Halo tes")
+            assert reply1 == "Halo Kak, ini jawaban dari backup key!"
+            assert chatbot._last_gemini_key_slot == 2
+            assert called_keys == ["primary-key-test", "backup-key-test"]
+
+            # Panggilan 2: primary-key masih dalam cooldown -> langsung panggil backup-key
+            called_keys.clear()
+            reply2 = chatbot._call_gemini_api("Halo tes kedua")
+            assert reply2 == "Halo Kak, ini jawaban dari backup key!"
+            assert called_keys == ["backup-key-test"]
+
+        # Panggilan 3: semua key kena 429 -> mengembalikan None dengan aman (lanjut ke template fallback)
+        chatbot._gemini_key_cooldown_until = {}
+
+        def all_429_post(url, headers=None, json=None):
+            resp = MagicMock()
+            resp.status_code = 429
+            return resp
+
+        fake_client.post.side_effect = all_429_post
+        with patch("app.rag_engine.httpx.Client", return_value=fake_client):
+            assert chatbot._call_gemini_api("Halo tes ketiga") is None
+    finally:
+        chatbot._gemini_api_keys = original_keys
+        chatbot._gemini_key_cooldown_until = original_cooldowns
+        chatbot._last_gemini_key_slot = original_slot
