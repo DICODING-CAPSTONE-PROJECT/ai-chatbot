@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
-from app.config import GEMINI_API_KEY, GEMINI_MODEL, KALEROSE_WA_DISPLAY, LOCAL_LLM_ENABLED
+from app.config import GEMINI_API_KEYS, GEMINI_MODEL, KALEROSE_WA_DISPLAY, LOCAL_LLM_ENABLED
 from app.rag_engine import KaleroseRAGChatbot
 from app.recommender import recommend_products
 
@@ -149,7 +149,8 @@ def health_check() -> Dict[str, Any]:
         "knowledge_base_chunks": len(chatbot.vector_store.records),
         "vector_store_mode": chatbot.vector_store.mode,
         "chromadb_active": chatbot.vector_store.chroma_collection is not None,
-        "gemini_api_configured": bool(GEMINI_API_KEY),
+        "gemini_api_configured": bool(GEMINI_API_KEYS),
+        "gemini_api_keys_count": len(GEMINI_API_KEYS),
         "gemini_model": GEMINI_MODEL,
         "local_llm_enabled": LOCAL_LLM_ENABLED,
         "external_intent_model_loaded": chatbot.intent_classifier.external_model is not None,

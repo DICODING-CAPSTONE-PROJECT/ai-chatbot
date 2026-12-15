@@ -9,13 +9,15 @@ Mengintegrasikan:
 6. WhatsApp Click-to-Chat URL Builder (wa.me/6285174140768)
 """
 
+import time
 import urllib.parse
 from typing import Any, Dict, List, Optional
 
 import httpx
 
 from app.config import (
-    GEMINI_API_KEY,
+    GEMINI_API_KEYS,
+    GEMINI_KEY_COOLDOWN_SECONDS,
     GEMINI_MODEL,
     GEMINI_TIMEOUT_SECONDS,
     KALEROSE_IG,
@@ -65,15 +67,20 @@ class KaleroseRAGChatbot:
         self.vector_store.load_or_build()
         self.intent_classifier = IntentClassifierAdapter()
         self.dialog_manager = DialogStateManager()
+        self._gemini_api_keys: List[str] = list(GEMINI_API_KEYS)
+        self._gemini_key_cooldown_until: Dict[int, float] = {}
+        self._last_gemini_key_slot: int = 0
 
     def _call_gemini_api(self, prompt: str) -> Optional[str]:
         """
         Memanggil Gemini API melalui REST endpoint resmi generativelanguage.googleapis.com.
-        Menangani timeout, rate limit (429), atau API key kosong secara aman tanpa crash.
+        Mendukung multi-API-key fallback otomatis (primary -> backup) saat terkena rate limit (429),
+        error kuota (403), server error (5xx), atau timeout tanpa crash.
         """
-        if not GEMINI_API_KEY:
+        if not self._gemini_api_keys:
             return None
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -81,18 +88,42 @@ class KaleroseRAGChatbot:
                 "maxOutputTokens": 600,
             },
         }
-        try:
-            with httpx.Client(timeout=GEMINI_TIMEOUT_SECONDS) as client:
-                resp = client.post(url, json=payload)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts and parts[0].get("text"):
-                            return str(parts[0]["text"]).strip()
-        except Exception:
+
+        now = time.monotonic()
+        candidate_indices = [
+            idx
+            for idx in range(len(self._gemini_api_keys))
+            if self._gemini_key_cooldown_until.get(idx, 0.0) <= now
+        ]
+        if not candidate_indices:
             return None
+
+        with httpx.Client(timeout=GEMINI_TIMEOUT_SECONDS) as client:
+            for idx in candidate_indices:
+                api_key = self._gemini_api_keys[idx]
+                try:
+                    resp = client.post(
+                        url,
+                        headers={"x-goog-api-key": api_key},
+                        json=payload,
+                    )
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidates = data.get("candidates", [])
+                        if candidates:
+                            parts = candidates[0].get("content", {}).get("parts", [])
+                            if parts and parts[0].get("text"):
+                                self._gemini_key_cooldown_until.pop(idx, None)
+                                self._last_gemini_key_slot = idx + 1
+                                return str(parts[0]["text"]).strip()
+                    elif resp.status_code in (429, 403):
+                        if GEMINI_KEY_COOLDOWN_SECONDS > 0:
+                            self._gemini_key_cooldown_until[idx] = time.monotonic() + GEMINI_KEY_COOLDOWN_SECONDS
+                        continue
+                    else:
+                        continue
+                except Exception:
+                    continue
         return None
 
     def _call_local_llm(self, prompt: str) -> Optional[str]:
@@ -401,7 +432,10 @@ class KaleroseRAGChatbot:
             gemini_reply = self._call_gemini_api(prompt)
             if gemini_reply:
                 reply_text = gemini_reply
-                generation_source = f"gemini_api ({GEMINI_MODEL})"
+                if self._last_gemini_key_slot > 1:
+                    generation_source = f"gemini_api ({GEMINI_MODEL}, backup #{self._last_gemini_key_slot})"
+                else:
+                    generation_source = f"gemini_api ({GEMINI_MODEL})"
             else:
                 local_reply = self._call_local_llm(prompt)
                 if local_reply:
