@@ -6,7 +6,7 @@ Mitra UMKM bergerak di bidang penjualan rangkaian bunga (*fresh flower*, *artifi
 2. **Pertanyaan di WhatsApp banyak yang berulang**, mulai dari tanya harga buket tertentu, minta saran bunga untuk hadiah (pacar, wisuda, ulang tahun, atau orang tua), sampai aturan pembayaran DP, pesanan dadakan (*urgent order*), dan biaya tambahan (*add-ons*).
 3. **Pencarian informasi produk makan waktu** ketika antrean chat sedang ramai karena admin harus mengecek harga dan ketentuan secara manual.
 
-Chatbot ini dibuat sebagai pintu awal di website untuk membantu pelanggan mencari produk dari katalog, memberikan rekomendasi berdasarkan acara serta budget, menjawab pertanyaan seputar aturan pemesanan, lalu mengarahkan pelanggan ke WhatsApp admin saat sudah siap memesan.
+Layanan AI ini dibangun sebagai pintu awal di website dengan dua fitur utama: **Chatbot AI berbasis RAG** untuk membantu pelanggan mencari produk katalog, berkonsultasi secara interaktif, dan menjawab aturan pemesanan; serta **Sistem Rekomendasi Produk** untuk fitur quiz/filter website yang menyaring pilihan buket berdasarkan anggaran, acara, warna, dan kategori secara instan sebelum mengarahkan pelanggan ke WhatsApp admin saat siap memesan.
 
 ---
 
@@ -84,6 +84,17 @@ Sistem membagi pesan pengguna ke dalam 7 intent utama dan menyesuaikan cara menj
 - **`out_of_context`**: Menolak dengan sopan jika pengguna bertanya hal di luar urusan toko bunga.
 
 *(Integrasi model klasifikasi intent: Model klasifikasi intent dikembangkan dan didokumentasikan secara terpisah oleh rekan tim AI. Di dalam pipeline RAG ini, model tersebut dimuat melalui `app/intent_slots.py` dan berfungsi sebagai lapisan awal sebelum ChromaDB dan Gemini API untuk memblokir pertanyaan di luar konteks, mengarahkan alur percakapan ke 7 intent di atas, serta memilih template prompt yang sesuai.)*
+
+### Cara Kerja Sistem Rekomendasi Produk (Fitur Quiz/Filter Web)
+Selain lewat percakapan chatbot, layanan ini juga menyediakan fitur rekomendasi produk berbasis aturan (*rule-based filtering & ranking*) pada `app/recommender.py` (`POST /api/v1/recommend`) untuk kebutuhan quiz atau filter interaktif di website. Fitur ini memakai data katalog bersih yang sama dengan RAG tanpa memerlukan pemanggilan LLM:
+
+1. **Penyaringan Produk Berharga Tetap**: Hanya mengambil item bertipe `product` yang memiliki `price_idr > 0`, sehingga 4 produk *Hubungi Admin* tidak ikut tampil pada hasil filter anggaran.
+2. **Pelonggaran Filter Bertahap (*Progressive Relaxation*)**:
+   - **`exact`**: Produk disaring sesuai `budget_max`, `color`, dan `category` yang dipilih pengguna.
+   - **`relaxed`**: Jika kombinasi filter terlalu ketat hingga hasilnya kosong, batas anggaran (`budget_max`) tetap dijaga terlebih dahulu sementara filter dilonggarkan berurutan mulai dari `color` lalu `category` (dicatat pada field `relaxed_filters`).
+   - **`nearest_price`**: Jika anggaran pengguna berada di bawah harga produk termurah di katalog, sistem tetap mengembalikan produk dengan harga paling dekat (`relaxed_filters = ["budget_max"]`) agar halaman rekomendasi tidak pernah kosong.
+3. **Pengurutan Hasil (*Ranking*)**: Produk yang cocok dengan kebutuhan acara (`occasion_match = true`) selalu dinaikkan ke urutan paling atas, lalu diurutkan dari harga yang paling mendekati batas anggaran pengguna ke bawah (`-price_idr`).
+4. **Pengujian Otomatis**: Logika penyaringan, pelonggaran filter, batas `limit`, serta validasi input anggaran diuji secara otomatis melalui 5 skenario pada `tests/test_recommend.py`.
 
 ---
 
@@ -164,7 +175,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 > Anda tidak perlu menjalankan script preprocessing atau benchmark setiap kali mau menyalakan server. Data *knowledge base* bersih sudah tersimpan di folder `dataset_dipakai/`. Apabila folder `chroma_db/` belum ada di komputer lokal (misalnya baru melakukan `git clone`), server akan otomatis membangun index ChromaDB saat pertama kali dijalankan.
 
 ### 4. Perintah Rebuild Data (Hanya Jika Ada Perubahan Data Mentah)
-Jika di kemudian hari ada penambahan produk baru atau perubahan harga pada file teks di `dataset/data_asli/`, jalankan dua perintah ini untuk memperbarui data dan index:
+Jika di kemudian hari ada penambahan produk baru atau perubahan harga pada file teks di `dataset_dipakai/`, jalankan dua perintah ini untuk memperbarui data dan index:
 ```bash
 python scripts/build_knowledge_base.py
 python -m scripts.benchmark_rag
