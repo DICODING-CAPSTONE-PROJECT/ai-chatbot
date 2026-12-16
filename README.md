@@ -140,6 +140,16 @@ Untuk memastikan chatbot tidak menjawab topik di luar bisnis toko bunga maupun m
 
 ---
 
+## Keterbatasan Sistem & Model
+
+Agar ekspektasi penggunaan tetap realistis, berikut beberapa keterbatasan dari sistem Chatbot RAG pada versi ini:
+
+1. **Produk *Custom* & Harga Menyesuaikan Tetap Butuh Admin**: Untuk 4 produk khusus (`TRUE PINK`, `BEAUTY PEACH`, `ROYAL BASKET`, `BAG WITH CAKE`) maupun permintaan desain *custom* di luar katalog, chatbot tidak menghitung harga otomatis dan akan mengarahkan pelanggan ke WhatsApp admin untuk konfirmasi.
+2. **Embedding Ringan Berbasis TF-IDF + SVD**: Pencarian di ChromaDB memakai *hybrid word + char n-gram TF-IDF* dengan *TruncatedSVD* (128 dimensi) agar ringan dan cepat tanpa GPU. Pendekatan ini sangat akurat untuk istilah katalog dan tahan terhadap variasi ejaan (*typo*), namun untuk sinonim bahasa sehari-hari yang sangat implisit pemahamannya masih di bawah *dense neural embedding* berukuran besar.
+3. **Ketergantungan Kuota API LLM Eksternal**: Penyusunan kalimat natural mengandalkan Gemini API (utama & cadangan) serta Groq API sebagai fallback lintas-provider. Jika seluruh kuota API gratis sedang habis bersamaan atau jaringan ke penyedia API terganggu, jawaban otomatis beralih ke *Grounded RAG Template Generator* yang tetap akurat berdasarkan fakta katalog, namun variasi bahasanya lebih kaku dibanding LLM.
+
+---
+
 ## Panduan Setup & Menjalankan Layanan
 
 ### 1. Instalasi Dependensi (Cukup Sekali di Awal)
