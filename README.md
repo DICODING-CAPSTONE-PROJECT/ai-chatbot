@@ -1,3 +1,9 @@
+# Kalerose — Website dan Optimalisasi Pelayanan Pelanggan dan Penjualan Kalerose Florist melalui Katalog Digital, Rekomendasi Produk, dan Analisis Data Penjualan
+
+Modul layanan AI (FastAPI) untuk website **Kalerose Florist** yang menyediakan dua fitur utama: **Chatbot AI berbasis RAG** (*Retrieval-Augmented Generation*) untuk konsultasi produk serta informasi layanan pelanggan secara interaktif, dan **Sistem Rekomendasi Produk** untuk fitur quiz/filter katalog berdasarkan anggaran, acara, warna, dan kategori rangkaian bunga.
+
+---
+
 ## Latar Belakang Masalah
 
 Mitra UMKM bergerak di bidang penjualan rangkaian bunga (*fresh flower*, *artificial flower*, *money bouquet*, serta rangkaian khusus seperti *bloombox*, vas, dan *standing flower*). Sebelumnya, proses pelayanan pelanggan masih terkendala beberapa hal:
@@ -152,8 +158,20 @@ Agar ekspektasi penggunaan tetap realistis, berikut beberapa keterbatasan dari s
 
 ## Panduan Setup & Menjalankan Layanan
 
-### 1. Instalasi Dependensi (Cukup Sekali di Awal)
-Gunakan Python 3.10 ke atas:
+### 1. Menyiapkan Virtual Environment & Instalasi Dependensi (Cukup Sekali di Awal)
+Gunakan Python 3.10 ke atas. Buat dan aktifkan *virtual environment* terlebih dahulu:
+```bash
+# Membuat virtual environment
+python -m venv .venv
+
+# Aktivasi di Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+# Aktivasi di Linux / macOS
+source .venv/bin/activate
+```
+
+Setelah *virtual environment* aktif, instal seluruh dependensi proyek:
 ```bash
 pip install -r requirements.txt
 ```
